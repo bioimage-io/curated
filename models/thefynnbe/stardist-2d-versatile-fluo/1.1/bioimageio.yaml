@@ -1,0 +1,187 @@
+%YAML 1.2
+---
+name: StarDist 2D Versatile Fluorescence (ONNX)
+description: '[AI-generated package] StarDist 2D nucleus segmentation for fluorescence images,
+  re-exported to ONNX with dynamic input size from the official Zenodo release. Packaged by
+  an AI assistant (Claude, Anthropic) on behalf of Fynn Beuttenmueller; not reviewed by the
+  original authors. Outputs object probability and 32 ray distances; StarDist NMS is applied
+  separately.'
+covers:
+  - source: https://zenodo.org/records/6348085/files/example_fluo.jpg
+    sha256: 25a47690950d68cadb493cd54cead7c17a5ee305e81ba8f452e04e856ccbfaa0
+documentation:
+  source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/1.1/package/README.md?download=true
+  sha256: a979cdaab367cfda27ece0c253cb9a6f5f49b3b0e54693f422e034259492d63e
+authors:
+  - name: Uwe Schmidt
+    github_user: uschmidt83
+  - name: Martin Weigert
+    github_user: maweigert
+cite:
+  - text: Schmidt, U., Weigert, M., Broaddus, C., Myers, G. Cell Detection with Star-Convex
+      Polygons. MICCAI 2018.
+    doi: 10.1007/978-3-030-00934-2_30
+  - text: Weigert, M., Schmidt, U., Haase, R., Sugawara, K., Myers, G. Star-convex Polyhedra
+      for 3D Object Detection and Segmentation in Microscopy. WACV 2020.
+    doi: 10.1109/WACV45572.2020.9093435
+  - text: Schmidt, U., Weigert, M. StarDist Fluorescence Nuclei Segmentation (original bioimage.io
+      model package with TensorFlow weights). Zenodo, 2022.
+    doi: 10.5281/zenodo.6348085
+license: BSD-3-Clause
+git_repo: https://github.com/stardist/stardist
+links:
+  - https://zenodo.org/records/6348085
+maintainers:
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - fluorescence-light-microscopy
+  - 2d
+  - nuclei
+  - instance-segmentation
+  - object-detection
+  - stardist
+  - unet
+  - onnx
+  - ai-generated
+version: '1.1'
+version_comment: credit weight authors per weights entry and cite the original Zenodo release
+format_version: 0.5.15
+type: model
+id: stardist-2d-versatile-fluo
+inputs:
+  - id: input
+    description: 2D single-channel fluorescence image of nuclei
+    axes:
+      - type: batch
+      - size:
+          min: 208
+          step: 16
+        id: y
+        type: space
+        concatenable: false
+      - size:
+          min: 208
+          step: 16
+        id: x
+        type: space
+        concatenable: false
+      - id: channel
+        type: channel
+        channel_names:
+          - channel0
+    test_tensor:
+      source: https://zenodo.org/records/6348085/files/test_input.npy
+      sha256: f1b62aedc370bb03f4feb16da1e8bf6f35f375759314ced9550449175235ef5a
+    sample_tensor:
+      source: https://zenodo.org/records/6348085/files/sample_input_0.tif
+      sha256: e104399bb9f423cfb2443237c0aaad65ed92af7f303701c8590b71d7a6819a78
+    data:
+      type: float32
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: scale_range
+        kwargs:
+          axes:
+            - y
+            - x
+          min_percentile: 1.0
+          max_percentile: 99.8
+          eps: 1e-06
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+outputs:
+  - id: output
+    description: object probability (channel 'prob') and 32 radial distances (channels 'dist00'-'dist31')
+    axes:
+      - type: batch
+      - halo: 96
+        size:
+          tensor_id: input
+          axis_id: y
+        id: y
+        type: space
+      - halo: 96
+        size:
+          tensor_id: input
+          axis_id: x
+        id: x
+        type: space
+      - id: channel
+        type: channel
+        channel_names:
+          - prob
+          - dist00
+          - dist01
+          - dist02
+          - dist03
+          - dist04
+          - dist05
+          - dist06
+          - dist07
+          - dist08
+          - dist09
+          - dist10
+          - dist11
+          - dist12
+          - dist13
+          - dist14
+          - dist15
+          - dist16
+          - dist17
+          - dist18
+          - dist19
+          - dist20
+          - dist21
+          - dist22
+          - dist23
+          - dist24
+          - dist25
+          - dist26
+          - dist27
+          - dist28
+          - dist29
+          - dist30
+          - dist31
+    test_tensor:
+      source: https://zenodo.org/records/6348085/files/test_output.npy
+      sha256: 08e19ffdb01b76144fad9ff644195b6cbb173cd901891600807285f7c9232071
+    sample_tensor:
+      source: https://zenodo.org/records/6348085/files/sample_output_0.tif
+      sha256: 0de465e7c1b9c8b055e2d7bbe4daad0dea967d9285052ddd5b7a06e2d913abc2
+    data:
+      type: float32
+packaged_by:
+  - name: Claude Opus 5.5 (AI assistant by Anthropic)
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+timestamp: '2026-11-30T21:00:00+00:00'
+weights:
+  onnx:
+    source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/1.1/package/2d_versatile_fluo.onnx?download=true
+    sha256: 5df4ef7a7b2c952e89bacda19d8332448b5a2302122f2551925e1b123c83a477
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: tensorflow_saved_model_bundle
+    comment: converted from the TensorFlow SavedModel with tf2onnx 1.17.0 (opset 16, dynamic
+      batch and spatial dimensions) by an AI assistant
+    opset_version: 16
+  tensorflow_saved_model_bundle:
+    source: https://zenodo.org/records/6348085/files/TF_SavedModel.zip
+    sha256: e4b609e0ef20f4b1daba5d0a508fc8993376cb0302e0b43f7ce3b6af7e9a3176
+    authors:
+      - name: Uwe Schmidt
+        github_user: uschmidt83
+      - name: Martin Weigert
+        github_user: maweigert
+    comment: original weights of the StarDist 2D_versatile_fluo model (https://zenodo.org/records/6348085)
+    tensorflow_version: 1.15.3
+config:
+  stardist:
+    n_rays: 32
+    thresholds:
+      prob: 0.479071463157368
+      nms: 0.3
