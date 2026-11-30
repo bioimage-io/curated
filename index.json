@@ -1,0 +1,20 @@
+{
+    "count_per_type": {
+        "dataset": 0,
+        "model": 1,
+        "notebook": 0    },
+    "items": [
+        {
+            "id": "huggingface/thefynnbe/ambitous-sloth",
+            "type": "model",
+            "versions": [
+                {
+                    "created_at": "...",
+                    "sha256": "...",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/thefynnbe/ambitous-sloth/resolve/main/package/bioimageio.yaml?download=true",
+                    "version": "main"
+                }
+            ]
+        }
+]
+}

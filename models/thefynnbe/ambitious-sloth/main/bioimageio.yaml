@@ -1,0 +1,180 @@
+%YAML 1.2
+---
+name: HyLFM-Net-stat
+description:
+  HyLFM-Net trained on static images of arrested medaka hatchling hearts. The network
+  reconstructs a volumentric image from a given light-field.
+covers:
+  - https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/cover.png?download=true
+id_emoji: 🦥
+authors:
+  - affiliation: EMBL Heidelberg
+    orcid: 0000-0002-8567-6389
+    name: Fynn Beuttenmueller
+    github_user: fynnbe
+cite:
+  - text:
+      Beuttenmueller, Wagner, N., F., Norlin, N. et al. Deep learning-enhanced light-field
+      imaging with continuous validation. Nat Methods 18, 557–563 (2021).
+    doi: 10.1038/s41592-021-01136-0
+license: MIT
+git_repo: https://github.com/kreshuklab/hylfm-net
+links:
+  - imjoy/BioImageIO-Packager
+uploader:
+  email: thefynnbe@gmail.com
+  name: Fynn Beuttenmueller
+maintainers:
+  - affiliation:
+    email:
+    orcid:
+    name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - light-field-microscopy
+  - pytorch
+  - fluorescence-light-microscopy
+  - image-reconstruction
+  - nuclei
+  - hylfm
+version: 1.3
+format_version: 0.5.7
+type: model
+id: ambitious-sloth
+documentation: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/README.md?download=true
+inputs:
+  - id: lf
+    description: ''
+    axes:
+      - type: batch
+        size: 1
+      - id: channel
+        type: channel
+        channel_names:
+          - channel0
+      - size: 1235
+        id: y
+        type: space
+        scale: 1.0
+        concatenable: false
+      - size: 1425
+        id: x
+        type: space
+        scale: 1.0
+        concatenable: false
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/test_input.npy?download=true
+      sha256: 39d9cb7a8aeca76e4c915ab21b3ef317429dba81b8fef601fe7a0b18f1338538
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/sample_input.tif?download=true
+      sha256: dc47897c483e5ba42965b00171cbf5b96de33c4bf46b0521cb888358657c8f37
+    data:
+      type: float32
+      unit: arbitrary unit
+      scale: 1.0
+    optional: false
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: scale_range
+        kwargs:
+          axes:
+            - y
+            - x
+          min_percentile: 5.0
+          max_percentile: 99.8
+          eps: 1e-06
+          reference_tensor:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+outputs:
+  - id: prediction
+    description: predicted volume of fluorescence signal
+    axes:
+      - type: batch
+        size: 1
+      - id: channel
+        description: ''
+        type: channel
+        channel_names:
+          - channel0
+      - size: 49
+        id: z
+        type: space
+        scale: 1.0
+      - size: 244
+        id: y
+        type: space
+        scale: 1.0
+      - size: 284
+        id: x
+        type: space
+        scale: 1.0
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/test_output.npy?download=true
+      sha256: 5c31cdd9d99e67fd10f9d387b4315dc978257c8805e2c8300621212b4a122ef7
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/sample_output.tif?download=true
+      sha256: 15eb3df516c6c7dd06b23f11f4b0ea5479c342d9fb9a88c870e0e75f48103733
+    data:
+      type: float32
+      unit: arbitrary unit
+      scale: 1.0
+    postprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+timestamp: '2024-06-05T15:34:43+00:00'
+training_data:
+  id: 10.5281/zenodo.7612115
+weights:
+  onnx:
+    source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/weights.onnx?download=true
+    sha256: 55ad061651840fe4b6da6733c52402ae3296392f74fed8a9482e4bc62040938f
+    parent: pytorch_state_dict
+    opset_version: 15
+  pytorch_state_dict:
+    source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/weights.pt?download=true
+    sha256: 461f1151d7fea5857ce8f9ceaf9cdf08b5f78ce41785725e39a77d154ccea90a
+    architecture:
+      source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/model.py?download=true
+      callable: HyLFM_Net
+      kwargs:
+        c_in_3d: 64
+        c_res2d:
+          - 768
+          - 768
+          - 512
+          - 256
+          - u384
+          - 512
+          - 256
+        c_res3d:
+          - 32
+          - u16
+          - 8
+          - 8
+        init_fn: xavier_uniform
+        kernel2d: 3
+        kernel3d: 3
+        last_kernel2d: 5
+        nnum: 19
+        z_out: 49
+    pytorch_version: 1.13
+  torchscript:
+    source: https://huggingface.co/thefynnbe/ambitious-sloth/resolve/main/package/weights_torchscript.pt?download=true
+    sha256: ec01e0c212b5eb422dda208af004665799637a2f2729d0ebf2e884e5d9966fc2
+    parent: pytorch_state_dict
+    pytorch_version: 1.13
+config:
+  bioimageio:
+    architecture_type: HyLFM-Net
+    architecture_description:
+      A convolutional neural network for light-field microscopy volume
+      reconstruction.
+    modality: fluorescence microscopy
+    target_structure:
+      - medaka larvae heart
+    task: volume reconstruction
