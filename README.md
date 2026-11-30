@@ -12,12 +12,18 @@ This repository is the Hugging Face dataset
 index.json                                   # index of all described resources
 models/<hf_user_or_org>/<hf_repo>/<version>/bioimageio.yaml
 models/<hf_user_or_org>/<hf_repo>/<version>/<additional files, only if unavoidable>
+models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
   the description refers to, e.g. `main` or `1.3`.
 - Every file reference in a `bioimageio.yaml` is an absolute URL. Nothing is resolved
   relative to this repository.
+- Branch copies (`main`) reference Hub files by the **full commit hash** that the branch
+  pointed to at the last update (`resolve/<40-char sha>/…`), never by `resolve/main/…`,
+  so pushes to the Hub repo can't break them. Re-pin deliberately: update the URLs, the
+  `sha256` and `created_at` (date of the pinned commit) in `index.json`, and add a row to
+  the "`main` updates" table in the model's `WORKLOG.md`.
 
 ### `index.json`
 
@@ -211,11 +217,17 @@ new repo is needed at all.
 
 ### Open a pull request when the changes don't fully supersede it
 
-If the changes improve the existing repo, open a pull request on that repo instead of
-publishing a new one. Examples: adding a `bioimageio.yaml`, test tensors, missing
-metadata, normalization, or an additional weights format. A pull request avoids a near
-duplicate (guideline 2) and leaves the owner in control.
+If the changes improve the existing repo, a pull request on that repo can be better
+than publishing a new one. Examples: fixing a `bioimageio.yaml`, adding test tensors,
+missing metadata, normalization, or an additional weights format. A pull request avoids
+a near duplicate (guideline 2) and leaves the owner in control.
 
+- **Only recommend a pull request if the original repo already has a
+  `bioimageio.yaml` or clearly describes a bioimage.io model.** Don't push bioimage.io
+  packaging onto developers who haven't chosen it.
+- **Every pull request needs explicit authorization from a human, for that specific
+  pull request.** This avoids spamming model developers. An AI assistant may prepare
+  and propose a pull request, but must not open one on its own initiative.
 - `HfApi().upload_folder(..., create_pr=True)`, or
   `push_to_hub(descr, "<owner>", create_pr=True)` if `descr.id` equals the existing repo
   name.
@@ -223,9 +235,10 @@ duplicate (guideline 2) and leaves the owner in control.
   from, and that the contribution is AI-generated, if it is (guideline 7).
 - Index the original repo only once the pull request is merged.
 
-Publish a new repo only if the new version entirely supersedes the found one, e.g. a
-re-export that fixes a limitation the existing files cannot work around. The fixed
-input size of `yzx9/stardist-2d-versatile-fluo-onnx` was such a case.
+Publish a new repo if the new version entirely supersedes the found one, or if a pull
+request isn't appropriate (see above). The fixed input size of
+`yzx9/stardist-2d-versatile-fluo-onnx` was both: a re-export was needed to fix it, and
+the repo has no `bioimageio.yaml`.
 
 ### Reference the found repo in the new upload
 
@@ -249,8 +262,11 @@ If you publish a new repo, reference the found repo so the connection stays visi
   derive from the found repo. Instead add the repo URL to `links` and explain the
   relation in the documentation, e.g. "Supersedes `https://huggingface.co/<user>/<repo>`:
   same original weights, re-exported with dynamic input size."
-- In both cases, consider leaving a short comment in the found repo's *Community* tab
-  pointing to the new repo, so its users can find it.
+- In both cases, also link the found repo on the new repo's landing page (the root
+  `README.md` model card, e.g. a "Related" entry under "Model Sources"). This changes
+  only the landing page, not the bioimage.io package, so it needs no new model version.
+  Upload just `README.md` to `main` (`HfApi().upload_file(...)`) and leave `package/` and
+  the version tags untouched.
 
 ## Work log
 
@@ -275,3 +291,11 @@ See [WORKLOG.md](WORKLOG.md).
 - [ ] Decide whether the `1.2` tag of `thefynnbe/ambitious-sloth` should be indexed.
 - [ ] Decide whether to delete the `1.0` tag of `thefynnbe/stardist-2d-versatile-fluo`
       on the Hub (it is no longer indexed here).
+- [x] Pin the `main` copies to commit hashes.
+- [ ] Decide whether to pin tag copies (`1.3`, `2.0`, …) to commit hashes too.
+- [ ] Decide whether `index.json` should record the pinned commit (and an `updated`
+      timestamp) per version, in addition to the per-model work logs.
+- [ ] Remote `predict` via `bioimage-io/bioimage-io-gradio-server` fails from dev2: client
+      core 0.12.0 and server core 0.11.0 serialize sample blocks differently. Either
+      redeploy the server with matching core or keep 0.12 backward compatible, then rerun.
+- [ ] Choose a structure for recording test results in this repo.
