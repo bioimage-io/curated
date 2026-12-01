@@ -5,6 +5,15 @@ Re-export of the official StarDist 2D versatile fluo model
 input size. AI-generated package. Hub repo:
 <https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo>.
 
+## Pinned commits
+
+Every copy references Hub files by the full commit hash, not by branch or tag name.
+- Tag `1.1` → [`8a963651`](https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/commit/8a963651380992d0d18493f53cdba3fc522f2fdf)
+- Tag `2.0` → [`a4f43a3c`](https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/commit/a4f43a3c0d19a2c7ba39fe927ed3d0aab08446d4)
+  (the annotated tag object is `f1f19e86`)
+
+Both were pinned on 2026-11-30; before, the copies used `resolve/<tag>` URLs.
+
 ## `main` updates
 
 The `main` copy references files at the full commit that `main` pointed to at the time of the
@@ -65,3 +74,12 @@ update. It does not follow `main`.
 | --- | --- | --- | --- |
 | 2026-11-30 | `2.0` | `bioimage-io/bioimage-io-gradio-server` (core 0.11.0), `/test_model` | passed |
 | 2026-11-30 | `2.0` | same, remote `predict` with dev2 (core 0.12.0) client | not run: client/server protocol mismatch |
+| 2026-11-30 | `main`, `2.0`, `1.1` | local server, dev2 (core 0.12.0 + spec `dev` `cdd0f4ac`), `/test_model` | passed |
+| 2026-11-30 | `main`, `2.0`, `1.1` | same, remote `predict` on test inputs (no halo padding, like `bioimageio test`) | passed: labels exact, `1.1` raw output max \|Δ\| 3e-5 |
+| 2026-11-30 | `main`, `2.0`, `1.1` (pinned) | Space `fde9c633` (core 0.12.0, spec 0.5.15.0), `scripts/remote_test.py` → `tests/gradio-space.json` | `test_model` passed; `predict` passed (labels exact, `1.1` max \|Δ\| 4e-5) |
+| 2026-11-30 | `main`, `2.0`, `1.1` (pinned) | local server, dev2 → `tests/gradio-local-dev2.json` | `test_model` passed; `predict` passed (labels exact, `1.1` max \|Δ\| 3e-5) |
+
+With the default `predict_*` call (input padded by the 96 px halo), outputs differ from the
+test outputs (21% of label pixels, 97% of `1.1` raw outputs). This happens locally too,
+because `scale_range` computes its percentiles on the reflect-padded input. See the open
+items in the root README.

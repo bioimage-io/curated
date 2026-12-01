@@ -10,7 +10,7 @@ covers:
   - source: https://zenodo.org/records/6348085/files/example_fluo.jpg
     sha256: 25a47690950d68cadb493cd54cead7c17a5ee305e81ba8f452e04e856ccbfaa0
 documentation:
-  source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/1.1/package/README.md?download=true
+  source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/8a963651380992d0d18493f53cdba3fc522f2fdf/package/README.md?download=true
   sha256: a979cdaab367cfda27ece0c253cb9a6f5f49b3b0e54693f422e034259492d63e
 authors:
   - name: Uwe Schmidt
@@ -161,7 +161,7 @@ packaged_by:
 timestamp: '2026-11-30T21:00:00+00:00'
 weights:
   onnx:
-    source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/1.1/package/2d_versatile_fluo.onnx?download=true
+    source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/8a963651380992d0d18493f53cdba3fc522f2fdf/package/2d_versatile_fluo.onnx?download=true
     sha256: 5df4ef7a7b2c952e89bacda19d8332448b5a2302122f2551925e1b123c83a477
     authors:
       - name: Claude Opus 5.5 (AI assistant by Anthropic)

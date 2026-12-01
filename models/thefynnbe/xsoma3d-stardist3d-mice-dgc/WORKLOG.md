@@ -1,0 +1,50 @@
+# Work log: `thefynnbe/xsoma3d-stardist3d-mice-dgc`
+
+bioimage.io package of the XSoma3D StarDist3D model `stardist_mice_neurons_dodt_noaug_final`
+(<https://huggingface.co/Podtyazhki1337/3d-neurons-segmentation>, commit `16b28bf6`, MIT) by
+Maiurov et al. AI-generated package. Hub repo:
+<https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc>.
+
+## `main` updates
+
+The `main` copy references files at the full commit that `main` pointed to at the time of the
+update. It does not follow `main`.
+
+| Date (UTC) | Pinned commit | Same package as | Note |
+| --- | --- | --- | --- |
+| 2026-12-01 | [`3a027da2`](https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/commit/3a027da207447a6fa7f33ce533b323058866f7c1) | `1.0` | first upload |
+
+## Versions
+
+### `1.0` (2026-12-01, Hub commit `3a027da2`)
+
+- Model format 0.5.12. Weights:
+  - `keras_hdf5`: original weights (`weights_best.h5` + `config.json`) saved as a full Keras
+    3.15 model with the output head of `StarDist3D.export_TF` (prob upsampled with a stride-grid
+    transposed conv of ones, dist with nearest-neighbour upsampling), because `export_TF` needs
+    TF 1.x
+  - `onnx` (tf2onnx 1.17, opset 17, dynamic dims), derived
+- **Input must be rescaled** so somata are about 4 × 29 × 29 voxels, as in the original
+  pipeline (`neuroseg/methods.py`). For mouse DGC: factors 0.4095, 0.1999, 0.2412 (z, y, x);
+  stated on the axes as `scale` 2.442, 0.575, 0.477 µm and in the documentation. The maintainer
+  approved this on 2026-12-01.
+- Preprocessing `scale_range` 1–99.8 over z, y, x. Post-processing `stardist_postprocessing`
+  3D: thresholds from `thresholds.json` (0.6608 / 0.4), 128 rays, anisotropy (7, 1, 1),
+  `grid: [1,1,1]`, `b: [[2,2],[8,8],[8,8]]` (= stardist's `b=2` on the 1×4×4 grid).
+- Input z `min 8, step 4`, y/x `min 144, step 16`, halo 64 in y/x, none in z.
+- Test/sample tensors: XSoma3D test-split stack `mice_neurons_dodt/.../dodt_4` (Zenodo
+  10.5281/zenodo.24310475, CC-BY-4.0), rescaled and cropped to 24 × 192 × 304.
+- On the test stack: identical to stardist `predict_instances` (36 somata). F1@0.5 against the
+  ground truth 0.53 (original pipeline: 0.54 on the same region; repo: 0.564 on the test set).
+- The XSoma3D article is not published yet. Update `cite` once it is (see open items).
+- Build scripts and review notes: local `candidates/xsoma3d-stardist3d-mice-dgc/` (gitignored).
+- Uploaded with `upload_folder` + `create_tag`; model card generated with
+  `push_to_hub(..., prep_only_no_upload=True)` and patched as for `cochlea-ihc-unet2d`.
+
+## Tests
+
+| Date (UTC) | Version | Setup | Result |
+| --- | --- | --- | --- |
+| 2026-12-01 | `1.0` | local package, released core 0.11.0 and dev2 core 0.12.0 | passed, both weight formats (ONNX with `--devices CPUExecutionProvider`) |
+| 2026-12-01 | `1.0` | Hub tag URL, released core 0.11.0 and dev2 core 0.12.0 | passed, both weight formats (same) |
+| 2026-12-01 | `1.0` | pinned copy in this repo, released core 0.11.0 | passed (`onnx` on CPU, IO and hash checks) |

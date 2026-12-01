@@ -12,18 +12,27 @@ This repository is the Hugging Face dataset
 index.json                                   # index of all described resources
 models/<hf_user_or_org>/<hf_repo>/<version>/bioimageio.yaml
 models/<hf_user_or_org>/<hf_repo>/<version>/<additional files, only if unavoidable>
+models/<hf_user_or_org>/<hf_repo>/<version>/tests/<backend>.json   # latest test result per backend
 models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
+scripts/remote_test.py                         # writes the tests/<backend>.json files
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
   the description refers to, e.g. `main` or `1.3`.
 - Every file reference in a `bioimageio.yaml` is an absolute URL. Nothing is resolved
   relative to this repository.
-- Branch copies (`main`) reference Hub files by the **full commit hash** that the branch
-  pointed to at the last update (`resolve/<40-char sha>/…`), never by `resolve/main/…`,
-  so pushes to the Hub repo can't break them. Re-pin deliberately: update the URLs, the
-  `sha256` and `created_at` (date of the pinned commit) in `index.json`, and add a row to
-  the "`main` updates" table in the model's `WORKLOG.md`.
+- Hub files are referenced by the **full commit hash** that the version's branch or tag
+  points to (`resolve/<40-char sha>/…`), never by the branch or tag name. This applies to
+  `main` and to version tags alike, so pushes to the Hub repo and moved tags can't
+  break a description. For tags, use the commit
+  (`HfApi().model_info(<repo>, revision=<tag>).sha`), not the tag object ID.
+- Re-pin a branch copy (`main`) deliberately:
+  - update its URLs
+  - update its `sha256`, `created_at` (date of the pinned commit) and `updated` in
+    `index.json`
+  - add a row to the "`main` updates" table in the model's `WORKLOG.md`
+
+  Only re-pin when files under `package/` changed, not for README-only commits.
 
 ### `index.json`
 
@@ -36,9 +45,10 @@ models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updat
       "type": "model",
       "versions": [
         {
-          "created_at": "<ISO 8601 UTC>",   // date of the HF revision's commit
+          "created_at": "<ISO 8601 UTC>",   // date of the pinned HF commit
           "sha256": "<sha256 of the bioimageio.yaml in this repo>",
           "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/<user>/<repo>/<version>/bioimageio.yaml?download=true",
+          "updated": "<ISO 8601 UTC>",      // last change of that bioimageio.yaml in this repo
           "version": "<version>"
         }
       ]
@@ -47,7 +57,28 @@ models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updat
 }
 ```
 
-Recompute `sha256` whenever a `bioimageio.yaml` changes (`shasum -a 256 <file>`).
+Whenever a `bioimageio.yaml` changes, recompute its `sha256` (`shasum -a 256 <file>`) and
+set `updated`. `source` always points to the description in this repo; the Hub commit it
+pins is only in the yaml's URLs.
+
+### Test results
+
+`models/<user>/<repo>/<version>/tests/<backend>.json` holds the latest result of
+`scripts/remote_test.py` for one test setup, e.g. `gradio-space` (the
+`bioimage-io/bioimage-io-gradio-server` Space) or `gradio-local-dev2` (a local server
+started from conda env `dev2`). Each run overwrites the file, and git keeps the history. A
+result contains:
+
+- `tested_at`, `backend`, `server`
+- `description_sha256`: the result is stale once it differs from the `sha256` in
+  `index.json`
+- `client_env`, and `server_env` (from the server's validation summary)
+- `test_model`: status and the full validation summary of the server-side
+  `bioimageio test`
+- `predict`: remote prediction on the test inputs without input padding, compared with
+  the test outputs per output tensor
+
+Add a one-line summary of each run to the "Tests" table in the model's `WORKLOG.md`.
 
 ## Guidelines for finding and adding models
 
@@ -268,6 +299,15 @@ If you publish a new repo, reference the found repo so the connection stays visi
   Upload just `README.md` to `main` (`HfApi().upload_file(...)`) and leave `package/` and
   the version tags untouched.
 
+## Private repositories (not indexed)
+
+Packages uploaded as private Hugging Face repos to revisit later. They are not in
+`index.json` and have no copy under `models/`.
+
+| Repo | Version | Why private | Notes |
+| --- | --- | --- | --- |
+| `thefynnbe/condensatenet-v1` | `1.0` (commit `3a6b12da`) | open questions with the original authors | AI-generated package of `rajlab/condensatenet-v1` (MIT). `rajlab/condensatepose-model` holds untrained weights, so v1 was packaged instead. Open: normalization (training 0.1/99.9 vs. inference 0.5/99.5 percentiles), their inference code uses untrained upsampling blocks, license mismatch (Apache-2.0 file vs. MIT elsewhere), Cellpose flow dynamics only approximates their post-processing. Local notes: `candidates/condensatepose/NOTES.md`. |
+
 ## Work log
 
 See [WORKLOG.md](WORKLOG.md).
@@ -287,15 +327,39 @@ See [WORKLOG.md](WORKLOG.md).
       `pydantic<2.14` in a patch release, or document it.
 - [ ] Update the remaining descriptions (format 0.5.7) to the current released format
       version.
-- [ ] Commit the `bioimageio.spec` resolver fix and open a PR.
+- [x] Commit the `bioimageio.spec` resolver fix (on `dev`, `cdd0f4ac`, pushed).
 - [ ] Decide whether the `1.2` tag of `thefynnbe/ambitious-sloth` should be indexed.
 - [ ] Decide whether to delete the `1.0` tag of `thefynnbe/stardist-2d-versatile-fluo`
       on the Hub (it is no longer indexed here).
 - [x] Pin the `main` copies to commit hashes.
-- [ ] Decide whether to pin tag copies (`1.3`, `2.0`, …) to commit hashes too.
-- [ ] Decide whether `index.json` should record the pinned commit (and an `updated`
-      timestamp) per version, in addition to the per-model work logs.
-- [ ] Remote `predict` via `bioimage-io/bioimage-io-gradio-server` fails from dev2: client
-      core 0.12.0 and server core 0.11.0 serialize sample blocks differently. Either
-      redeploy the server with matching core or keep 0.12 backward compatible, then rerun.
-- [ ] Choose a structure for recording test results in this repo.
+- [x] Pin tag copies (`1.3`, `1.1`, `2.0`) to commit hashes too.
+- [x] Add an `updated` timestamp per version to `index.json` (no commit field: `source`
+      points to the description in this repo).
+- [x] Deploy the updated `bioimage-io-gradio-server` and rerun the tests against the
+      Space (Space commit `fde9c633`, core 0.12.0 / spec 0.5.15.0; all versions pass).
+- [ ] `GradioModelAdapter.test()` (bioimageio.core) swallows the server error when the
+      first attempt fails and returns `None`, so `test_model` errors have no details.
+- [ ] `bioimageio.core`: with default halo padding, `scale_range` percentiles are computed
+      on the reflect-padded input, so `predict_*` results differ from the test outputs
+      (StarDist: 21% of label pixels). Decide whether statistics should be computed on the
+      unpadded input.
+- [x] Choose a structure for recording test results in this repo
+      (`<version>/tests/<backend>.json`, see "Test results").
+- [x] Review the Hub candidate shortlist (work log, 2026-11-30) and pick models to add
+      (picked: cochlea U-Net, Xenopus StarDist3D, XSoma3D StarDist3D, original Spotiflow,
+      CondensatePose).
+- [x] Review the five local candidate packages in `candidates/` and decide how to proceed
+      (2026-12-01): cochlea and XSoma3D StarDist published and indexed; CondensateNet v1
+      uploaded as a private repo (see "Private repositories").
+- [x] `xenopus-stardist3d-nuclei`: published and indexed (2026-12-01); Mari Tolonen credited
+      via `cite` only.
+- [ ] Spotiflow: finish the `spotiflow-general` package (custom code and re-hosting the
+      weights approved) and prepare other good Spotiflow models.
+- [ ] XSoma3D: prepare other good benchmark models (nnU-Net v2, …). All weights are
+      published; the article isn't. Update the `cite` of `thefynnbe/xsoma3d-stardist3d-mice-dgc`
+      once the article is published.
+- [ ] `bioimageio.core` `StardistPostprocessing3D` asserts `labels.dtype == np.int32`, which
+      fails with an empty `AssertionError` when NMS finds no object. Cast instead of asserting.
+- [ ] `bioimageio.core` ONNX backend passes all available providers to onnxruntime, so on
+      macOS CoreML (reduced precision) is used by default and reproducibility tests fail.
+      Consider preferring `CPUExecutionProvider` for tests.

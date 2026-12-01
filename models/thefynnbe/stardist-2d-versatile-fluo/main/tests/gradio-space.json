@@ -1,0 +1,420 @@
+{
+  "tested_at": "2026-11-30T22:59:01Z",
+  "description_sha256": "437bd102ffb07b3fd94c3e6ed511bdd7bedc01e0d0f9a754df06a870e7d517e7",
+  "backend": "gradio-space",
+  "server": "bioimage-io/bioimage-io-gradio-server",
+  "client_env": {
+    "bioimageio.core": "0.12.0",
+    "bioimageio.spec": "0.5.14.3",
+    "gradio_client": "2.7.2",
+    "numpy": "2.5.5"
+  },
+  "test_model": {
+    "status": "passed",
+    "seconds": 38.1,
+    "server_env": {
+      "bioimageio.spec": "0.5.15.0",
+      "bioimageio.core": "0.12.0"
+    },
+    "summary": {
+      "name": "bioimageio format validation",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f1caea3dc10> mode='r'>/bioimageio.yaml",
+      "id": "stardist-2d-versatile-fluo",
+      "version": "2.0",
+      "type": "model",
+      "format_version": "0.5.15",
+      "status": "passed",
+      "metadata_completeness": 0.4421052631578947,
+      "details": [
+        {
+          "name": "Successfully created `ModelDescr` instance.",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": {
+            "file_name": "bioimageio.yaml",
+            "original_source_name": null,
+            "perform_io_checks": true,
+            "known_files": {
+              "https://zenodo.org/records/6348085/files/example_fluo.jpg": "25a47690950d68cadb493cd54cead7c17a5ee305e81ba8f452e04e856ccbfaa0",
+              "https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/28e352309160de476f81d090d926755549804334/package/README.md?download=true": "de70172bc1c96ec472b5bee33e23d341f1ac881b9be02ebea67c9cb83f0e169d",
+              "https://github.com/stardist/stardist": null,
+              "https://zenodo.org/records/6348085/files/test_input.npy": "f1b62aedc370bb03f4feb16da1e8bf6f35f375759314ced9550449175235ef5a",
+              "https://zenodo.org/records/6348085/files/sample_input_0.tif": "e104399bb9f423cfb2443237c0aaad65ed92af7f303701c8590b71d7a6819a78",
+              "https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/28e352309160de476f81d090d926755549804334/package/test_output_labels.npy?download=true": "5f658013a234aaeab2ac24db3bd6b99d9a39a2467a7b45261a8f98d92a5c33c7",
+              "https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/28e352309160de476f81d090d926755549804334/package/sample_output_labels.tif?download=true": "0a6278905b8de855184cc3dcfc0b12783dbbca3fadbed95f4c753e2bab5d8408",
+              "https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/28e352309160de476f81d090d926755549804334/package/2d_versatile_fluo.onnx?download=true": "5df4ef7a7b2c952e89bacda19d8332448b5a2302122f2551925e1b123c83a477",
+              "https://zenodo.org/records/6348085/files/TF_SavedModel.zip": "e4b609e0ef20f4b1daba5d0a508fc8993376cb0302e0b43f7ce3b6af7e9a3176"
+            },
+            "update_hashes": false,
+            "root": "in-memory"
+          },
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "bioimageio.spec format validation model 0.5.15",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Has expected resource type",
+          "status": "passed",
+          "loc": [
+            "type"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (tensorflow_saved_model_bundle)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "tensorflow_saved_model_bundle"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "tensorflow ==2.17"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (tensorflow_saved_model_bundle)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "tensorflow_saved_model_bundle"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "tensorflow_saved_model_bundle"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "tensorflow ==2.17"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run tensorflow_saved_model_bundle inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "tensorflow_saved_model_bundle"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        }
+      ],
+      "env": [
+        [
+          "bioimageio.spec",
+          "0.5.15.0",
+          "",
+          ""
+        ],
+        [
+          "bioimageio.core",
+          "0.12.0",
+          "",
+          ""
+        ]
+      ]
+    }
+  },
+  "predict": {
+    "status": "passed",
+    "seconds": 5.3,
+    "skip_input_padding": true,
+    "skip_output_cropping": true,
+    "rtol": 0.0001,
+    "atol": 0.0001,
+    "outputs": {
+      "labels": {
+        "ok": true,
+        "max_abs_diff": 0.0,
+        "frac_mismatch": 0.0
+      }
+    }
+  }
+}

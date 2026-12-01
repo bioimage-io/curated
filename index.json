@@ -1,7 +1,7 @@
 {
     "count_per_type": {
         "dataset": 0,
-        "model": 2,
+        "model": 5,
         "notebook": 0
     },
     "items": [
@@ -13,12 +13,14 @@
                     "created_at": "2026-11-30T20:01:38Z",
                     "sha256": "e0d9a01c94e45053ea84081e65868eacc9f64072fea716ef78801cf197b34533",
                     "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/ambitious-sloth/main/bioimageio.yaml?download=true",
+                    "updated": "2026-11-30T22:45:38Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-02-05T14:55:40Z",
-                    "sha256": "05b525d21eca7c1119d5897a0fd22fae2693d42c8d97b04cc3695f629a3bf1b4",
+                    "sha256": "d1d4ad1544ff446c3e98cc36fa5eb11c66afea252fb8e35c3e132f14e43ddd5d",
                     "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/ambitious-sloth/1.3/bioimageio.yaml?download=true",
+                    "updated": "2026-11-30T22:45:38Z",
                     "version": "1.3"
                 }
             ]
@@ -31,19 +33,82 @@
                     "created_at": "2026-11-30T22:04:47Z",
                     "sha256": "437bd102ffb07b3fd94c3e6ed511bdd7bedc01e0d0f9a754df06a870e7d517e7",
                     "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/main/bioimageio.yaml?download=true",
+                    "updated": "2026-11-30T22:45:38Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-11-30T21:38:14Z",
-                    "sha256": "358f7779499b71f99cef53dd1c5b9e24946510179874c428a2152a6c30838f24",
+                    "sha256": "b031ec54d58cb45d55c837faa8fa49d99380a15368d8130d5cc5550fb52b6e62",
                     "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/2.0/bioimageio.yaml?download=true",
+                    "updated": "2026-11-30T22:45:38Z",
                     "version": "2.0"
                 },
                 {
                     "created_at": "2026-11-30T21:07:21Z",
-                    "sha256": "e054242e93b30bfa7bb421f3bcf64d70772010a47e1a4664ecd4a83ae82f9d54",
+                    "sha256": "cff9cd84da9aee7dbc5e817c7d55b41db0db4ab7cd5427f53cb99c3a3f3abc5c",
                     "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/1.1/bioimageio.yaml?download=true",
+                    "updated": "2026-11-30T22:45:38Z",
                     "version": "1.1"
+                }
+            ]
+        },
+        {
+            "id": "huggingface/thefynnbe/cochlea-ihc-unet2d",
+            "type": "model",
+            "versions": [
+                {
+                    "created_at": "2026-12-01T09:56:49Z",
+                    "sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/main/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:02:22Z",
+                    "version": "main"
+                },
+                {
+                    "created_at": "2026-12-01T09:56:49Z",
+                    "sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/1.0/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:02:22Z",
+                    "version": "1.0"
+                }
+            ]
+        },
+        {
+            "id": "huggingface/thefynnbe/xsoma3d-stardist3d-mice-dgc",
+            "type": "model",
+            "versions": [
+                {
+                    "created_at": "2026-12-01T09:59:58Z",
+                    "sha256": "4e7f6849ff0021b754ca3d285c7641cb10d9d2045330053e10a009305a092725",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/main/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:02:22Z",
+                    "version": "main"
+                },
+                {
+                    "created_at": "2026-12-01T09:59:58Z",
+                    "sha256": "4e7f6849ff0021b754ca3d285c7641cb10d9d2045330053e10a009305a092725",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/1.0/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:02:22Z",
+                    "version": "1.0"
+                }
+            ]
+        },
+        {
+            "id": "huggingface/thefynnbe/xenopus-stardist3d-nuclei",
+            "type": "model",
+            "versions": [
+                {
+                    "created_at": "2026-12-01T10:17:55Z",
+                    "sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/main/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:22:25Z",
+                    "version": "main"
+                },
+                {
+                    "created_at": "2026-12-01T10:17:55Z",
+                    "sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
+                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/1.0/bioimageio.yaml?download=true",
+                    "updated": "2026-12-01T10:22:25Z",
+                    "version": "1.0"
                 }
             ]
         }

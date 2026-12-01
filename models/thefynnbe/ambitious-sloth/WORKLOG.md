@@ -3,6 +3,12 @@
 HyLFM-Net (light-field reconstruction). Hub repo:
 <https://huggingface.co/thefynnbe/ambitious-sloth>.
 
+## Pinned commits
+
+Every copy references Hub files by the full commit hash, not by branch or tag name.
+Tag `1.3` → [`9af5e69c`](https://huggingface.co/thefynnbe/ambitious-sloth/commit/9af5e69cb7095f2b2d51729917504fccea15ac7d)
+(pinned 2026-11-30; before: `resolve/1.3` URLs).
+
 ## `main` updates
 
 The `main` copy references files at the full commit that `main` pointed to at the time of the
@@ -31,3 +37,9 @@ update. It does not follow `main`.
 | --- | --- | --- | --- |
 | 2026-11-30 | `1.3` | `bioimage-io/bioimage-io-gradio-server` (core 0.11.0), `/test_model` | passed |
 | 2026-11-30 | `1.3` | same, remote `predict` with dev2 (core 0.12.0) client | not run: client/server protocol mismatch |
+| 2026-11-30 | `main`, `1.3` | local server, dev2 (core 0.12.0 + spec `dev` `cdd0f4ac`), `/test_model` | passed |
+| 2026-11-30 | `main`, `1.3` | same, remote `predict` on test inputs | passed: max \|Δ\| 1e-6 |
+| 2026-11-30 | `main`, `1.3` (pinned) | Space `fde9c633` (core 0.12.0, spec 0.5.15.0), `scripts/remote_test.py` → `tests/gradio-space.json` | `test_model` passed; `predict` passed (max \|Δ\| 5e-7) |
+| 2026-11-30 | `main`, `1.3` (pinned) | local server, dev2 → `tests/gradio-local-dev2.json` | `test_model` passed; `predict` passed (max \|Δ\| 1e-6) |
+
+The first Space run of `main` returned no validation summary, probably because the Space restarted during the redeploy at 22:48Z. A rerun passed.

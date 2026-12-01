@@ -10,7 +10,7 @@ covers:
   - source: https://zenodo.org/records/6348085/files/example_fluo.jpg
     sha256: 25a47690950d68cadb493cd54cead7c17a5ee305e81ba8f452e04e856ccbfaa0
 documentation:
-  source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/2.0/package/README.md?download=true
+  source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/a4f43a3c0d19a2c7ba39fe927ed3d0aab08446d4/package/README.md?download=true
   sha256: de70172bc1c96ec472b5bee33e23d341f1ac881b9be02ebea67c9cb83f0e169d
 authors:
   - name: Uwe Schmidt
@@ -116,10 +116,10 @@ outputs:
         channel_names:
           - instance_labels
     test_tensor:
-      source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/2.0/package/test_output_labels.npy?download=true
+      source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/a4f43a3c0d19a2c7ba39fe927ed3d0aab08446d4/package/test_output_labels.npy?download=true
       sha256: 5f658013a234aaeab2ac24db3bd6b99d9a39a2467a7b45261a8f98d92a5c33c7
     sample_tensor:
-      source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/2.0/package/sample_output_labels.tif?download=true
+      source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/a4f43a3c0d19a2c7ba39fe927ed3d0aab08446d4/package/sample_output_labels.tif?download=true
       sha256: 0a6278905b8de855184cc3dcfc0b12783dbbca3fadbed95f4c753e2bab5d8408
     data:
       type: int32
@@ -141,7 +141,7 @@ packaged_by:
 timestamp: '2026-11-30T22:45:00+00:00'
 weights:
   onnx:
-    source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/2.0/package/2d_versatile_fluo.onnx?download=true
+    source: https://huggingface.co/thefynnbe/stardist-2d-versatile-fluo/resolve/a4f43a3c0d19a2c7ba39fe927ed3d0aab08446d4/package/2d_versatile_fluo.onnx?download=true
     sha256: 5df4ef7a7b2c952e89bacda19d8332448b5a2302122f2551925e1b123c83a477
     authors:
       - name: Claude Opus 5.5 (AI assistant by Anthropic)

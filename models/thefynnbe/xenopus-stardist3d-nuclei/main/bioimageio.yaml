@@ -1,0 +1,185 @@
+%YAML 1.2
+---
+name: StarDist 3D Xenopus Mucociliary Epithelium Nuclei
+description: '[AI-generated package] StarDist 3D nucleus instance segmentation for live confocal
+  stacks of Xenopus mucociliary epithelium (H2B-RFP). Original VollSeg model by V. Kapoor (Tolonen
+  et al., Mol Syst Biol 2026), re-exported to ONNX with dynamic input size and StarDist
+  post-processing. Packaged by an AI assistant (Claude, Anthropic) on behalf of Fynn Beuttenmueller;
+  not reviewed by the original authors.'
+covers:
+  - source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/cover.png?download=true
+    sha256: c98b58ba1db57b94f187908b0ed7a71c873fbce2345c85cff5ed99b937497173
+documentation:
+  source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/README.md?download=true
+  sha256: 4e57a50b02e5ce22a6aada0ac3913300e8ad070b3ae0c88f046c9e2c881b42ed
+authors:
+  - name: Varun Kapoor
+    github_user: kapoorlab
+cite:
+  - text: Tolonen, M., Xu, Z., Beker, O., Kapoor, V., Dumitrascu, B., Sedzinski, J. Single-cell
+      morphodynamics predict cell fate decisions during mucociliary epithelial differentiation.
+      Molecular Systems Biology 22, 1040-1069 (2026).
+    doi: 10.1038/s44320-026-00212-x
+  - text: Weigert, M., Schmidt, U., Haase, R., Sugawara, K., Myers, G. Star-convex Polyhedra
+      for 3D Object Detection and Segmentation in Microscopy. WACV 2020.
+    doi: 10.1109/WACV45572.2020.9093435
+  - text: Kapoor, V. nuclei_xenopus_mari (original VollSeg StarDist 3D model on the Hugging Face
+      Hub).
+    url: https://huggingface.co/KapoorLabs-Copenhagen/xenopus-stardist3d-nuclei-mari
+license: BSD-3-Clause
+git_repo: https://github.com/Kapoorlabs-CAPED/KapoorLabs-VollSeg
+links:
+  - https://huggingface.co/KapoorLabs-Copenhagen/xenopus-stardist3d-nuclei-mari
+  - https://huggingface.co/datasets/KapoorLabs-Copenhagen/Xenopus_Models
+  - https://doi.org/10.6019/S-BIAD2969
+maintainers:
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - fluorescence-light-microscopy
+  - confocal
+  - live-imaging
+  - 3d
+  - nuclei
+  - xenopus
+  - epithelium
+  - instance-segmentation
+  - stardist
+  - vollseg
+  - onnx
+  - ai-generated
+version: '1.0'
+format_version: 0.5.12
+type: model
+id: xenopus-stardist3d-nuclei
+inputs:
+  - id: input
+    description: 3D single-channel confocal stack of fluorescently labelled nuclei (H2B-RFP),
+      voxel size about 2.0 x 0.69 x 0.69 um (z, y, x)
+    axes:
+      - type: batch
+      - id: z
+        type: space
+        size:
+          min: 8
+          step: 4
+        concatenable: false
+      - id: y
+        type: space
+        size:
+          min: 128
+          step: 8
+        concatenable: false
+      - id: x
+        type: space
+        size:
+          min: 128
+          step: 8
+        concatenable: false
+      - id: channel
+        type: channel
+        channel_names:
+          - nuclei
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/test_input.npy?download=true
+      sha256: 27342a73a1f695b2cd8b9d06aaf928fed3ca26064fcb464a96c0339e64f089b5
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/sample_input.tif?download=true
+      sha256: c07c71dae69e78ceaba45df3d648bb965c4c15637306c99d085fce60dc938c43
+    data:
+      type: float32
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: scale_range
+        kwargs:
+          axes:
+            - z
+            - y
+            - x
+          min_percentile: 1.0
+          max_percentile: 99.8
+          eps: 1e-06
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+outputs:
+  - id: labels
+    description: nucleus instance labels (0 = background) from StarDist 3D non-maximum suppression
+    axes:
+      - type: batch
+      - id: z
+        type: space
+        size:
+          tensor_id: input
+          axis_id: z
+      - id: y
+        type: space
+        size:
+          tensor_id: input
+          axis_id: y
+        halo: 48
+      - id: x
+        type: space
+        size:
+          tensor_id: input
+          axis_id: x
+        halo: 48
+      - id: channel
+        type: channel
+        channel_names:
+          - instance_labels
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/test_output.npy?download=true
+      sha256: 3d8b4909caf95cdcc93f590b211579f2686326e5b9a3d745fcf41d5dc3e9d745
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/sample_output.tif?download=true
+      sha256: 2ab1b86d952b736097d0dadeaedcf30b2b7362f7aac37ff26a9bff0f856d55b3
+    data:
+      type: int32
+    postprocessing:
+      - id: stardist_postprocessing
+        kwargs:
+          prob_threshold: 0.6728423894136994
+          nms_threshold: 0.3
+          n_rays: 96
+          grid: [1, 1, 1]
+          b: [[2, 2], [4, 4], [4, 4]]
+          anisotropy: [2.4285714285714284, 1.0, 1.0]
+      - id: ensure_dtype
+        kwargs:
+          dtype: int32
+packaged_by:
+  - name: Claude Opus 5.5 (AI assistant by Anthropic)
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+weights:
+  keras_hdf5:
+    source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/weights_keras.h5?download=true
+    sha256: fc4a4b91c9e988f6b11b6c5906b19bbc10a54b481e9686b081c6bf5ae6152460
+    authors:
+      - name: Varun Kapoor
+        github_user: kapoorlab
+    comment: original weights (weights_best.h5 + config.json of https://huggingface.co/KapoorLabs-Copenhagen/xenopus-stardist3d-nuclei-mari,
+      commit 6bba9e48), saved as a full Keras model with the output head of StarDist3D.export_TF
+      (single output, prob/dist upsampled from grid 1x2x2 to full resolution) by an AI assistant
+      with stardist 0.9.2 and Keras 3.15.1; network weights unchanged
+    tensorflow_version: '2.21'
+  onnx:
+    source: https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/weights.onnx?download=true
+    sha256: 073a57b7f11ddf0979e5f96a4e32797e61e6c8c40fce5c32b9466c0fce3420e5
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: keras_hdf5
+    comment: converted from the Keras model with tf2onnx 1.17.0 (opset 17, dynamic batch and spatial
+      dimensions) by an AI assistant
+    opset_version: 17
+config:
+  stardist:
+    n_rays: 96
+    grid: [1, 2, 2]
+    anisotropy: [2.4285714285714284, 1.0, 1.0]
+    thresholds:
+      prob: 0.6728423894136994
+      nms: 0.3

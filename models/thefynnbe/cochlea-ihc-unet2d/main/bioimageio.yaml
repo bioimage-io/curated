@@ -1,0 +1,182 @@
+%YAML 1.2
+---
+name: Cochlear Inner Hair Cell Segmentation - two-photon 2D U-Net
+description: '[AI-generated package] Instance segmentation of fluorescently labelled (GCaMP6) inner
+  hair cells in in-vivo two-photon images of the neonatal mouse cochlea: 2D MONAI U-Net by F. Ceriani
+  (trained on data of De Faveri, Ceriani and Marcotti, Nat. Commun. 2025) plus the watershed step of
+  the original inference script. Packaged by an AI assistant (Claude, Anthropic) on behalf of Fynn
+  Beuttenmueller; not reviewed by the original authors.'
+covers:
+  - source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/cover.png?download=true
+    sha256: c09aac5287cf6a30eaaaf987b8cd7c7af2c2961c47f7cb8950e510ce17de001e
+documentation:
+  source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/README.md?download=true
+  sha256: d5e7cc803f08133812ca1f3de181c8cc2ba29a9ff9a878be02573fb55dbee17d
+authors:
+  - name: Federico Ceriani
+    github_user: fedeceri85
+cite:
+  - text: De Faveri, F., Ceriani, F., Marcotti, W. In vivo spontaneous Ca2+ activity in the
+      pre-hearing mammalian cochlea. Nature Communications 16, 29 (2025).
+    doi: 10.1038/s41467-024-55519-w
+  - text: Ceriani, F. Cochlear Inner Hair Cell Binary Segmentation (original model release on
+      the Hugging Face Hub).
+    url: https://huggingface.co/fedeceri/cochlea-hair-cell-binary-segmentation-unet2d
+  - text: MONAI Consortium. MONAI - Medical Open Network for AI.
+    doi: 10.5281/zenodo.4323058
+license: Apache-2.0
+git_repo: https://github.com/fedeceri85/cochlea-hair-cell-binary-segmentation-unet2d
+links:
+  - https://huggingface.co/fedeceri/cochlea-hair-cell-binary-segmentation-unet2d
+maintainers:
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - fluorescence-light-microscopy
+  - two-photon
+  - in-vivo
+  - 2d
+  - cochlea
+  - hair-cells
+  - mouse
+  - instance-segmentation
+  - unet
+  - monai
+  - pytorch
+  - ai-generated
+version: '1.0'
+format_version: 0.5.12
+type: model
+id: cochlea-ihc-unet2d
+inputs:
+  - id: input
+    description: 2D single-channel two-photon fluorescence image (e.g. a time-averaged recording)
+      of GCaMP-labelled cochlear hair cells
+    axes:
+      - type: batch
+      - id: channel
+        type: channel
+        channel_names:
+          - fluorescence
+      - id: y
+        type: space
+        size:
+          min: 256
+          step: 16
+        concatenable: false
+      - id: x
+        type: space
+        size:
+          min: 256
+          step: 16
+        concatenable: false
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/test_input.npy?download=true
+      sha256: 177377fecf0031ea99b7142cd55543b1b57301b11fed201a0c4cdd941ca29f41
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/sample_input.tif?download=true
+      sha256: a679a12b21cfb200c38899f18039397cf28644de87c84d4892c9884065d038a2
+    data:
+      type: float32
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: scale_range
+        kwargs:
+          axes:
+            - y
+            - x
+          min_percentile: 0.0
+          max_percentile: 100.0
+          eps: 1e-06
+outputs:
+  - id: labels
+    description: inner hair cell instance labels (0 = background), watershed split of the binary
+      U-Net mask
+    axes:
+      - type: batch
+      - id: channel
+        type: channel
+        channel_names:
+          - hair_cell_instances
+      - id: y
+        type: space
+        size:
+          tensor_id: input
+          axis_id: y
+        halo: 32
+      - id: x
+        type: space
+        size:
+          tensor_id: input
+          axis_id: x
+        halo: 32
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/test_output.npy?download=true
+      sha256: bd3d39ebaa86d747c5c03defeea1a835a82d723c5fd67cd715d67fe7550896bc
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/sample_output.tif?download=true
+      sha256: b9d316d4339e54c152bda8b4a85f72b44ab7100ef709e55a1dc5238b0999f15f
+    data:
+      type: uint32
+    postprocessing:
+      - id: sigmoid
+      - id: binarize
+        kwargs:
+          threshold: 0.5
+      - id: custom
+        callable: cochlea_watershed
+        source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/cochlea_watershed.py?download=true
+        sha256: 3900508e6e7a1b4f49afb816d32b4d13e64b67be349b0b2156b55cd75d93bb19
+        kwargs:
+          min_size: 800
+          min_distance: 10
+      - id: ensure_dtype
+        kwargs:
+          dtype: uint32
+packaged_by:
+  - name: Claude Opus 5.5 (AI assistant by Anthropic)
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+weights:
+  pytorch_state_dict:
+    source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights_state_dict.pt?download=true
+    sha256: dd3a94093295fc377eb2577e9206510f7606bd7cb47e8eaed7bc70c354bc3095
+    authors:
+      - name: Federico Ceriani
+        github_user: fedeceri85
+    comment: original weights (epoch 268, validation Dice 0.787); the `model_state_dict` entry
+      of best_model_binary_v1.pth (https://huggingface.co/fedeceri/cochlea-hair-cell-binary-segmentation-unet2d,
+      commit 638f44f2, sha256 d22d8fb1...) re-saved without the optimizer state, values unchanged
+    architecture:
+      callable: UNet
+      import_from: monai.networks.nets
+      kwargs:
+        spatial_dims: 2
+        in_channels: 1
+        out_channels: 1
+        channels: [16, 32, 64, 128, 256]
+        strides: [2, 2, 2, 2]
+        num_res_units: 2
+    pytorch_version: '2.8'
+    dependencies:
+      source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/environment.yaml?download=true
+      sha256: 4155d99caa8740d0adad8e0207cd100a20c6787efea57eda9cbb73295563ddb6
+  torchscript:
+    source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights_torchscript.pt?download=true
+    sha256: 0b853f3ec52c3a8b0f504e39882efa11d0629aea0de92fe40bcfe1427f2ba83b
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: pytorch_state_dict
+    comment: traced with torch.jit.trace (torch 2.8.0) on a 1x1x256x256 input by an AI assistant
+    pytorch_version: '2.8'
+  onnx:
+    source: https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights.onnx?download=true
+    sha256: 6412942d8e29a2eb3a31772d81e6120e0df12dec52bf567aec81d13f09cb6737
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: pytorch_state_dict
+    comment: exported with torch.onnx.export (torch 2.8.0, TorchScript exporter, opset 17, dynamic
+      batch and spatial dimensions) by an AI assistant
+    opset_version: 17

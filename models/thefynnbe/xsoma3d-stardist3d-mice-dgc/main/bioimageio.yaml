@@ -1,0 +1,221 @@
+%YAML 1.2
+---
+name: XSoma3D StarDist3D Mouse Neuron Somata - Dodt Gradient Contrast
+description: '[AI-generated package] StarDist3D segmentation of neuronal somata in label-free 3D
+  Dodt gradient contrast stacks of mouse brain slices (XSoma3D benchmark, Maiurov et al.). Input
+  must be rescaled so somata are ~4 x 29 x 29 voxels (see docs). ONNX re-export with StarDist
+  post-processing. Packaged by an AI assistant (Claude, Anthropic) on behalf of Fynn Beuttenmueller;
+  not reviewed by the original authors.'
+covers:
+  - source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/cover.png?download=true
+    sha256: 0f982f3f544d3f046fda26c056322448efe737769b3fffc35044eaa12ef9d8af
+documentation:
+  source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/README.md?download=true
+  sha256: 927c7aadcafcbeb022e497f1689c01dd4c2959b8437386a40506ea0075b59de0
+authors: &xsoma_authors
+  - name: Miroslav Maiurov
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0009-0005-5935-6452
+    github_user: podtyazhki1337
+  - name: Viktor Pál
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0009-0009-6467-6142
+  - name: Zoltán Péterfi
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0009-0003-1425-6410
+  - name: Mariachiara Stellato
+    affiliation: University of Bologna, Bologna, Italy
+    orcid: 0000-0003-4425-4427
+  - name: Gábor Molnár
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0000-0001-7959-139X
+  - name: Gábor Tamás
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0000-0002-7905-6001
+  - name: Filippo Piccinini
+    affiliation: University of Bologna, Bologna, Italy
+    orcid: 0000-0002-0371-7782
+  - name: Péter Horváth
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0000-0002-4492-1798
+cite:
+  - text: Pál, V., Maiurov, M., Péterfi, Z., Stellato, M., Molnár, G., Tamás, G., Piccinini, F.,
+      Horváth, P. XSoma3D a large scale neuronal dataset revealing cross species generalization
+      in label free microscopy (dataset). Zenodo, 2026.
+    doi: 10.5281/zenodo.19812777
+  - text: Maiurov, M. et al. 3d-neurons-segmentation - code for the XSoma3D dataset and benchmark
+      (software). Zenodo, 2026.
+    doi: 10.5281/zenodo.24320772
+  - text: Weigert, M., Schmidt, U., Haase, R., Sugawara, K., Myers, G. Star-convex Polyhedra
+      for 3D Object Detection and Segmentation in Microscopy. WACV 2020.
+    doi: 10.1109/WACV45572.2020.9093435
+license: MIT
+git_repo: https://github.com/podtyazhki1337/3d-neurons-segmentation
+links:
+  - https://huggingface.co/Podtyazhki1337/3d-neurons-segmentation
+  - https://doi.org/10.5281/zenodo.19812777
+maintainers:
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - label-free-microscopy
+  - dodt-gradient-contrast
+  - brightfield
+  - 3d
+  - neurons
+  - brain-slices
+  - mouse
+  - instance-segmentation
+  - stardist
+  - onnx
+  - ai-generated
+version: '1.0'
+format_version: 0.5.12
+type: model
+id: xsoma3d-stardist3d-mice-dgc
+inputs:
+  - id: input
+    description: 3D Dodt gradient contrast stack of a brain slice, rescaled so that neuronal somata
+      are about 4 x 29 x 29 voxels (z, y, x)
+    axes:
+      - type: batch
+      - id: z
+        type: space
+        unit: micrometer
+        scale: 2.44175
+        size:
+          min: 8
+          step: 4
+        concatenable: false
+      - id: y
+        type: space
+        unit: micrometer
+        scale: 0.575226
+        size:
+          min: 144
+          step: 16
+        concatenable: false
+      - id: x
+        type: space
+        unit: micrometer
+        scale: 0.476794
+        size:
+          min: 144
+          step: 16
+        concatenable: false
+      - id: channel
+        type: channel
+        channel_names:
+          - dgc
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/test_input.npy?download=true
+      sha256: 67d228539ae47d1608e53d5e3aaf327c02072bc822aae5fedfa4439edd53e89f
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/sample_input.tif?download=true
+      sha256: d5965beaee33a76abbee697b0473f4e94812999a5c75cbc8d2497da54fe88045
+    data:
+      type: float32
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: scale_range
+        kwargs:
+          axes:
+            - z
+            - y
+            - x
+          min_percentile: 1.0
+          max_percentile: 99.8
+          eps: 1e-06
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+outputs:
+  - id: labels
+    description: neuronal soma instance labels (0 = background), in the rescaled space of the input
+    axes:
+      - type: batch
+      - id: z
+        type: space
+        unit: micrometer
+        scale: 2.44175
+        size:
+          tensor_id: input
+          axis_id: z
+      - id: y
+        type: space
+        unit: micrometer
+        scale: 0.575226
+        size:
+          tensor_id: input
+          axis_id: y
+        halo: 64
+      - id: x
+        type: space
+        unit: micrometer
+        scale: 0.476794
+        size:
+          tensor_id: input
+          axis_id: x
+        halo: 64
+      - id: channel
+        type: channel
+        channel_names:
+          - instance_labels
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/test_output.npy?download=true
+      sha256: 286a1a404e411ba69bfba1ea3567ceba4995cb01303ddc63d0c8b6c3c6d5ed2b
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/sample_output.tif?download=true
+      sha256: 8037d7d8b865fc980d041b4c72a519671b5c0599842105be2a23fb42a3a87dd1
+    data:
+      type: int32
+    postprocessing:
+      - id: stardist_postprocessing
+        kwargs:
+          prob_threshold: 0.6608455791101842
+          nms_threshold: 0.4
+          n_rays: 128
+          grid: [1, 1, 1]
+          b: [[2, 2], [8, 8], [8, 8]]
+          anisotropy: [7.0, 1.0, 1.0]
+      - id: ensure_dtype
+        kwargs:
+          dtype: int32
+packaged_by:
+  - name: Claude Opus 5.5 (AI assistant by Anthropic)
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+weights:
+  keras_hdf5:
+    source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/weights_keras.h5?download=true
+    sha256: e3cbeb11481a38bad11e5bcdbaf72a0c0fb9c194891ad191f41d8967c055385f
+    authors: *xsoma_authors
+    comment: original weights (stardist3d/stardist_mice_neurons_dodt_noaug_final/weights_best.h5 +
+      config.json of https://huggingface.co/Podtyazhki1337/3d-neurons-segmentation, commit 16b28bf6)
+      saved as a full Keras model with the output head of StarDist3D.export_TF (single output,
+      prob/dist upsampled from grid 1x4x4 to full resolution) by an AI assistant with stardist 0.9.2
+      and Keras 3.15.1; network weights unchanged
+    tensorflow_version: '2.21'
+  onnx:
+    source: https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/resolve/3a027da207447a6fa7f33ce533b323058866f7c1/package/weights.onnx?download=true
+    sha256: a28cccb93ca98dc7b76653c1e1a98680cf5339d66c8d4270fe2933a0e19a794b
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: keras_hdf5
+    comment: converted from the Keras model with tf2onnx 1.17.0 (opset 17, dynamic batch and spatial
+      dimensions) by an AI assistant
+    opset_version: 17
+config:
+  stardist:
+    n_rays: 128
+    grid: [1, 4, 4]
+    anisotropy: [7.0, 1.0, 1.0]
+    thresholds:
+      prob: 0.6608455791101842
+      nms: 0.4
+  xsoma3d:
+    standard_cell_size_zyx: [4.0, 29.0, 29.0]
+    train_mean_cell_size_zyx: [9.767, 145.057, 120.235]
+    native_voxel_size_um_zyx: [1.0, 0.115, 0.115]
