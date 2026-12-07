@@ -14,7 +14,7 @@ Usage (conda env `dev2`, run from the repository root):
 
     python scripts/remote_test.py --server bioimage-io/bioimage-io-gradio-server --backend gradio-space
     python scripts/remote_test.py --server http://127.0.0.1:7884 --backend gradio-local-dev2 \
-        huggingface/bioimage-io/descriptions/models/thefynnbe/ambitious-sloth/1.3
+        huggingface/bioimage-io/curated/models/thefynnbe/ambitious-sloth/1.3
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from bioimageio.core.digest_spec import get_test_input_sample, get_test_output_s
 from bioimageio.core.remote_backends.gradio.client import GradioModelAdapter
 
 REPO = Path(__file__).resolve().parent.parent
-ID_PREFIX = "huggingface/bioimage-io/descriptions/models/"
+ID_PREFIX = "huggingface/bioimage-io/curated/models/"
 CLIENT_PACKAGES = ("bioimageio.core", "bioimageio.spec", "gradio_client", "numpy")
 SERVER_PACKAGES = ("bioimageio.core", "bioimageio.spec", "gradio")
 RTOL = ATOL = 1e-4

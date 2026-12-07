@@ -6,167 +6,167 @@
     },
     "items": [
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/ambitious-sloth",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/ambitious-sloth",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-11-30T20:01:38Z",
                     "sha256": "e0d9a01c94e45053ea84081e65868eacc9f64072fea716ef78801cf197b34533",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/ambitious-sloth/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/ambitious-sloth/main/bioimageio.yaml?download=true",
                     "updated": "2026-11-30T22:45:38Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-02-05T14:55:40Z",
                     "sha256": "d1d4ad1544ff446c3e98cc36fa5eb11c66afea252fb8e35c3e132f14e43ddd5d",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/ambitious-sloth/1.3/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/ambitious-sloth/1.3/bioimageio.yaml?download=true",
                     "updated": "2026-11-30T22:45:38Z",
                     "version": "1.3"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/stardist-2d-versatile-fluo",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/stardist-2d-versatile-fluo",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-11-30T22:04:47Z",
                     "sha256": "437bd102ffb07b3fd94c3e6ed511bdd7bedc01e0d0f9a754df06a870e7d517e7",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/main/bioimageio.yaml?download=true",
                     "updated": "2026-11-30T22:45:38Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-11-30T21:38:14Z",
                     "sha256": "b031ec54d58cb45d55c837faa8fa49d99380a15368d8130d5cc5550fb52b6e62",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/2.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/2.0/bioimageio.yaml?download=true",
                     "updated": "2026-11-30T22:45:38Z",
                     "version": "2.0"
                 },
                 {
                     "created_at": "2026-11-30T21:07:21Z",
                     "sha256": "cff9cd84da9aee7dbc5e817c7d55b41db0db4ab7cd5427f53cb99c3a3f3abc5c",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/1.1/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/stardist-2d-versatile-fluo/1.1/bioimageio.yaml?download=true",
                     "updated": "2026-11-30T22:45:38Z",
                     "version": "1.1"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/cochlea-ihc-unet2d",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/cochlea-ihc-unet2d",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T09:56:49Z",
                     "sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:02:22Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T09:56:49Z",
                     "sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/cochlea-ihc-unet2d/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:02:22Z",
                     "version": "1.0"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/xsoma3d-stardist3d-mice-dgc",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/xsoma3d-stardist3d-mice-dgc",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T09:59:58Z",
                     "sha256": "4e7f6849ff0021b754ca3d285c7641cb10d9d2045330053e10a009305a092725",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:02:22Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T09:59:58Z",
                     "sha256": "4e7f6849ff0021b754ca3d285c7641cb10d9d2045330053e10a009305a092725",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xsoma3d-stardist3d-mice-dgc/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:02:22Z",
                     "version": "1.0"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/xenopus-stardist3d-nuclei",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/xenopus-stardist3d-nuclei",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T10:17:55Z",
                     "sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:22:25Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T10:17:55Z",
                     "sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xenopus-stardist3d-nuclei/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T10:22:25Z",
                     "version": "1.0"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/spotiflow-general",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/spotiflow-general",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T10:46:49Z",
                     "sha256": "33c28092dda43a0ebca5824180beed8898e33865cf49189d98724af3312d0d33",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-general/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-general/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T10:46:49Z",
                     "sha256": "33c28092dda43a0ebca5824180beed8898e33865cf49189d98724af3312d0d33",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-general/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-general/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "1.0"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/spotiflow-synth-3d",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/spotiflow-synth-3d",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T10:48:56Z",
                     "sha256": "1f2731668cfc15d99a086364334cd79caeb372bcfdac6d37498159263550b443",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-synth-3d/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-synth-3d/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T10:48:56Z",
                     "sha256": "1f2731668cfc15d99a086364334cd79caeb372bcfdac6d37498159263550b443",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-synth-3d/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-synth-3d/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "1.0"
                 }
             ]
         },
         {
-            "id": "huggingface/bioimage-io/descriptions/models/thefynnbe/spotiflow-smfish-3d",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/spotiflow-smfish-3d",
             "type": "model",
             "versions": [
                 {
                     "created_at": "2026-12-01T10:56:49Z",
                     "sha256": "78cb32afed3ea47295a2ae54cbd67cf4a22c10596076d0bc74fcf57614d21b01",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-smfish-3d/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-smfish-3d/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-01T10:56:49Z",
                     "sha256": "78cb32afed3ea47295a2ae54cbd67cf4a22c10596076d0bc74fcf57614d21b01",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/spotiflow-smfish-3d/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/spotiflow-smfish-3d/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-01T11:02:09Z",
                     "version": "1.0"
                 }
@@ -179,14 +179,14 @@
                 {
                     "created_at": "2026-12-07T10:05:00Z",
                     "sha256": "fbcc1bb0191ce163b322d582fd04a2ecb574db10d7050a81b9c5ebb989a07475",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-nnunet-all-mixed/main/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xsoma3d-nnunet-all-mixed/main/bioimageio.yaml?download=true",
                     "updated": "2026-12-07T10:06:04Z",
                     "version": "main"
                 },
                 {
                     "created_at": "2026-12-07T10:05:00Z",
                     "sha256": "fbcc1bb0191ce163b322d582fd04a2ecb574db10d7050a81b9c5ebb989a07475",
-                    "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/thefynnbe/xsoma3d-nnunet-all-mixed/1.0/bioimageio.yaml?download=true",
+                    "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/thefynnbe/xsoma3d-nnunet-all-mixed/1.0/bioimageio.yaml?download=true",
                     "updated": "2026-12-07T10:06:04Z",
                     "version": "1.0"
                 }

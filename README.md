@@ -1,10 +1,11 @@
-# bioimage.io descriptions
+# Curated resource descriptions for bioimage.io
 
-Curated [bioimage.io](https://bioimage.io) resource descriptions (`bioimageio.yaml`) for
-pretrained models hosted on the Hugging Face Hub, plus an index of them.
+[bioimage.io](https://bioimage.io) resource descriptions (`bioimageio.yaml`) for pretrained
+models hosted on the Hugging Face Hub (later possibly other resource types), curated by the
+bioimage.io team, plus an index of them.
 
 This repository is the Hugging Face dataset
-[`bioimage-io/descriptions`](https://huggingface.co/datasets/bioimage-io/descriptions).
+[`bioimage-io/curated`](https://huggingface.co/datasets/bioimage-io/curated).
 
 ## Layout
 
@@ -41,13 +42,13 @@ scripts/remote_test.py                         # writes the tests/<backend>.json
   "count_per_type": {"dataset": 0, "model": <n>, "notebook": 0},  // keep in sync with items
   "items": [
     {
-      "id": "huggingface/bioimage-io/descriptions/models/<hf_user_or_org>/<hf_repo>",
+      "id": "huggingface/bioimage-io/curated/models/<hf_user_or_org>/<hf_repo>",
       "type": "model",
       "versions": [
         {
           "created_at": "<ISO 8601 UTC>",   // date of the pinned HF commit
           "sha256": "<sha256 of the bioimageio.yaml in this repo>",
-          "source": "https://huggingface.co/datasets/bioimage-io/descriptions/resolve/main/models/<user>/<repo>/<version>/bioimageio.yaml?download=true",
+          "source": "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/models/<user>/<repo>/<version>/bioimageio.yaml?download=true",
           "updated": "<ISO 8601 UTC>",      // last change of that bioimageio.yaml in this repo
           "version": "<version>"
         }
@@ -58,7 +59,7 @@ scripts/remote_test.py                         # writes the tests/<backend>.json
 ```
 
 The `id` points to the description folder in this dataset
-(`huggingface/bioimage-io/descriptions/models/<user>/<repo>`), not to the Hub model repo
+(`huggingface/bioimage-io/curated/models/<user>/<repo>`), not to the Hub model repo
 (`huggingface/<user>/<repo>`). Loaded with `bioimageio.spec`, the short form would resolve to
 the original `package/bioimageio.yaml` in the model repo instead of the curated copy here.
 `parent` and similar references inside a `bioimageio.yaml` still use the model repo form.
@@ -404,7 +405,7 @@ See [WORKLOG.md](WORKLOG.md).
 - [ ] `bioimageio.core` `StardistPostprocessing3D` asserts `labels.dtype == np.int32`, which
       fails with an empty `AssertionError` when NMS finds no object. Cast instead of asserting.
 - [x] `bioimageio.spec` `resolve_huggingface_source`: resolve the index ids
-      `huggingface/bioimage-io/descriptions/models/<user>/<repo>[/<version>]` to the copies in
+      `huggingface/bioimage-io/curated/models/<user>/<repo>[/<version>]` to the copies in
       this dataset (local `spec-bioimage-io`, `dev`, uncommitted; 2026-12-07).
 - [ ] Commit and release the `bioimageio.spec` resolver change for index ids.
 - [ ] `bioimageio.core` ONNX backend passes all available providers to onnxruntime, so on

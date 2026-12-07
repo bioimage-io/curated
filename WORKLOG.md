@@ -141,16 +141,16 @@ how each version was added and every `main` update, are in the model's own work 
 ## 2026-12-07
 
 - **Index ids point to this dataset:** `index.json` ids changed from
-  `huggingface/<user>/<repo>` to `huggingface/bioimage-io/descriptions/models/<user>/<repo>`
+  `huggingface/<user>/<repo>` to `huggingface/bioimage-io/curated/models/<user>/<repo>`
   for all 8 models. With `bioimageio.spec` the old ids resolved to the original
   `bioimageio.yaml` in the Hub model repo, not to the curated copy here. Updated the README
   schema and `scripts/remote_test.py` (`ID_PREFIX`). The `bioimageio.yaml` files are
   unchanged, so `sha256` and `updated` stay as they are. The `bioimageio.spec` resolver
   doesn't support the new form yet (open item).
 - **`bioimageio.spec` resolver for index ids** (local `spec-bioimage-io`, `dev`, uncommitted):
-  `huggingface/bioimage-io/descriptions/models/<user>/<repo>[/<version>]` now resolves to
+  `huggingface/bioimage-io/curated/models/<user>/<repo>[/<version>]` now resolves to
   `models/<user>/<repo>/<version>/bioimageio.yaml` on the dataset's `main` (no version →
-  `main`). New setting `huggingface_descriptions_http_pattern`, tests, changelog 0.5.16.0.
+  `main`). New setting `huggingface_curated_http_pattern`, tests, changelog 0.5.16.0.
   Loading `.../ambitious-sloth/1.3` and `.../stardist-2d-versatile-fluo` from the Hub works.
 
 ## 2026-12-07
@@ -170,3 +170,8 @@ how each version was added and every `main` update, are in the model's own work 
 - **Cleanup:** local package files of `xsoma3d-nnunet-all-mixed` checked against the Hub and
   deleted; build and check scripts, review notes, check results and the summary of skipped
   XSoma3D models in `build/` on the repo's `main`. `candidates/` is empty.
+- **Renamed the dataset** `bioimage-io/descriptions` → `bioimage-io/curated`
+  (`HfApi().move_repo`), so index ids read `huggingface/bioimage-io/curated/models/<user>/<repo>`
+  and make clear that the dataset holds descriptions curated by the bioimage.io team. Updated
+  ids and `source` URLs in `index.json`, README, `scripts/remote_test.py`, the git remote and
+  the `bioimageio.spec` resolver. The Hub redirects the old name.
