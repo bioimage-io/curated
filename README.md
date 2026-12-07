@@ -41,7 +41,7 @@ scripts/remote_test.py                         # writes the tests/<backend>.json
   "count_per_type": {"dataset": 0, "model": <n>, "notebook": 0},  // keep in sync with items
   "items": [
     {
-      "id": "huggingface/<hf_user_or_org>/<hf_repo>",
+      "id": "huggingface/bioimage-io/descriptions/models/<hf_user_or_org>/<hf_repo>",
       "type": "model",
       "versions": [
         {
@@ -56,6 +56,12 @@ scripts/remote_test.py                         # writes the tests/<backend>.json
   ]
 }
 ```
+
+The `id` points to the description folder in this dataset
+(`huggingface/bioimage-io/descriptions/models/<user>/<repo>`), not to the Hub model repo
+(`huggingface/<user>/<repo>`). Loaded with `bioimageio.spec`, the short form would resolve to
+the original `package/bioimageio.yaml` in the model repo instead of the curated copy here.
+`parent` and similar references inside a `bioimageio.yaml` still use the model repo form.
 
 Whenever a `bioimageio.yaml` changes, recompute its `sha256` (`shasum -a 256 <file>`) and
 set `updated`. `source` always points to the description in this repo; the Hub commit it
@@ -117,15 +123,16 @@ curl -s https://pypi.org/pypi/bioimageio.core/json | python3 -c \
   "import json,sys; i=json.load(sys.stdin)['info']; print(i['version'], [r for r in i['requires_dist'] if 'spec' in r])"
 ```
 
-As of 2026-11-30 this is `bioimageio.core 0.11.0` → `bioimageio.spec==0.5.12.0`, so the
-model format to use is `format_version: 0.5.12`. Validate and test with exactly those
-released versions, not with local development installs.
+As of 2026-12-07 this is `bioimageio.core 0.12.0` → `bioimageio.spec==0.5.15.0`, so the
+model format to use is `format_version: 0.5.15` (decided 2026-12-07; packages published
+before in 0.5.12 stay as they are). Validate and test with exactly those released versions,
+not with local development installs.
 
-> **While the `bioimageio.spec` update is underway (decided 2026-11-30):** write
-> descriptions in the released format (0.5.12). Test them with the released tools *and*
-> with the local development installs (`bioimageio.spec` 0.5.15 from the
-> `spec-bioimage-io` repo, `bioimageio.core` 0.12.0 from `core-bioimage-io-python`,
-> conda env `dev2`). Once the update is released, return to the plain rule above.
+> **Exception:** a package that needs a feature only the development versions implement
+> (e.g. the `blockwise` flag of `custom` processing, format 0.5.16) uses that format and is
+> tested with the development installs (conda env `dev2`: `bioimageio.spec` from
+> `spec-bioimage-io`, `bioimageio.core` from `core-bioimage-io-python`). Say so in its work log
+> and re-test it with the released tools once they implement the format.
 
 ### 4. Variable input sizes
 
@@ -241,6 +248,17 @@ Creating metadata or adding files must not violate any license.
   files as references (a "light" package), package with `local_files_only=True`.
   `push_to_hub` doesn't expose that option yet.
 
+- **Candidates and publishing:** prepare new or derived packages in the gitignored
+  `candidates/<name>/` folder (`package/`, `scripts/`, `NOTES.md`) and upload only after a
+  human review. To publish: generate the model card with
+  `push_to_hub(descr, "thefynnbe", prep_dir=..., prep_only_no_upload=True)`, patch it
+  (spec/core versions, missing `![`, "Related" link), put the original `bioimageio.yaml` back
+  into `package/`, then run `scripts/publish_hf.py <prep dir> <repo> <version> [private]`.
+  Test from the Hub tag URL, write the pinned copies with
+  `scripts/pin_yaml.py <package dir> <repo> <commit> models/<user>/<repo>/<version>/bioimageio.yaml`,
+  and index them. Clean up: check the local files with `scripts/verify_uploaded.py`, delete
+  them, and upload the build scripts and review notes to `build/` on the repo's `main`.
+
 ## Building on a model found on the Hub
 
 When a new upload builds on an existing Hugging Face model repo, first decide whether a
@@ -288,6 +306,18 @@ If you publish a new repo, reference the found repo so the connection stays visi
   "Finetuned from model" line, which links the two repos on the Hub. Also give each
   derived weights entry a weights-level `parent`, pointing to the weights entry it was
   converted from, and include that original entry (guideline 7).
+
+  **The model card always needs `base_model`** when the weights derive from a Hub repo,
+  including when the description has no model-level `parent` (e.g. because the found
+  repo has no `bioimageio.yaml`). Then add `base_model: <user_or_org>/<repo>` to the
+  card's YAML front matter yourself. The Hub infers the relation and adds the tag
+  `base_model:<relation>:<repo>` (`HfApi().model_info(...).tags`). It labels our format
+  conversions `quantized`, its usual label for conversions. Leave `base_model_relation`
+  unset for wrappers and conversions: the Hub accepts only `adapter`, `merge`,
+  `quantized` and `finetune` (it rejects e.g. `wrapper`), and `adapter` would mean the
+  repo holds only add-on weights that need the base model. For a real fine-tune, set
+  `base_model_relation: finetune` explicitly. See
+  <https://huggingface.co/docs/hub/model-cards#specifying-a-base-model>.
 - **The new upload only builds on the found repo's work** (e.g. re-exported from the
   same original release): don't use `parent`, because that would claim the weights
   derive from the found repo. Instead add the repo URL to `links` and explain the
@@ -306,7 +336,7 @@ Packages uploaded as private Hugging Face repos to revisit later. They are not i
 
 | Repo | Version | Why private | Notes |
 | --- | --- | --- | --- |
-| `thefynnbe/condensatenet-v1` | `1.0` (commit `3a6b12da`) | open questions with the original authors | AI-generated package of `rajlab/condensatenet-v1` (MIT). `rajlab/condensatepose-model` holds untrained weights, so v1 was packaged instead. Open: normalization (training 0.1/99.9 vs. inference 0.5/99.5 percentiles), their inference code uses untrained upsampling blocks, license mismatch (Apache-2.0 file vs. MIT elsewhere), Cellpose flow dynamics only approximates their post-processing. Local notes: `candidates/condensatepose/NOTES.md`. |
+| `thefynnbe/condensatenet-v1` | `1.0` (commit `3a6b12da`) | open questions with the original authors | AI-generated package of `rajlab/condensatenet-v1` (MIT). `rajlab/condensatepose-model` holds untrained weights, so v1 was packaged instead. Open: normalization (training 0.1/99.9 vs. inference 0.5/99.5 percentiles), their inference code uses untrained upsampling blocks, license mismatch (Apache-2.0 file vs. MIT elsewhere), Cellpose flow dynamics only approximates their post-processing. Build scripts and review notes: `build/` on the repo's `main`. Model card has `base_model: rajlab/condensatenet-v1` (2026-12-04). |
 
 ## Work log
 
@@ -323,6 +353,8 @@ See [WORKLOG.md](WORKLOG.md).
       template (`_hf_card.py:280`).
 - [ ] `push_to_hub`: add options to keep the description's format version and to
       create a light package (`local_files_only=True`).
+- [ ] `push_to_hub`: allow setting `base_model` (and `base_model_relation`) without a
+      model-level `parent`, e.g. for a found repo that has no `bioimageio.yaml`.
 - [ ] The released `bioimageio.spec` 0.5.12.0 is incompatible with pydantic 2.14. Pin
       `pydantic<2.14` in a patch release, or document it.
 - [ ] Update the remaining descriptions (format 0.5.7) to the current released format
@@ -343,6 +375,8 @@ See [WORKLOG.md](WORKLOG.md).
       on the reflect-padded input, so `predict_*` results differ from the test outputs
       (StarDist: 21% of label pixels). Decide whether statistics should be computed on the
       unpadded input.
+- [x] Add `base_model` to the model cards of all wrappers whose weights derive from a Hub
+      repo (2026-12-04).
 - [x] Choose a structure for recording test results in this repo
       (`<version>/tests/<backend>.json`, see "Test results").
 - [x] Review the Hub candidate shortlist (work log, 2026-11-30) and pick models to add
@@ -353,13 +387,26 @@ See [WORKLOG.md](WORKLOG.md).
       uploaded as a private repo (see "Private repositories").
 - [x] `xenopus-stardist3d-nuclei`: published and indexed (2026-12-01); Mari Tolonen credited
       via `cite` only.
-- [ ] Spotiflow: finish the `spotiflow-general` package (custom code and re-hosting the
-      weights approved) and prepare other good Spotiflow models.
-- [ ] XSoma3D: prepare other good benchmark models (nnU-Net v2, …). All weights are
-      published; the article isn't. Update the `cite` of `thefynnbe/xsoma3d-stardist3d-mice-dgc`
-      once the article is published.
+- [x] Spotiflow: published and indexed `general`, `synth_3d` and `smfish_3d` (2026-12-01);
+      `hybiss` and `synth_complex` skipped, `fluo_live` dropped after the benchmark.
+- [x] XSoma3D: other benchmark models reviewed (2026-12-07); nnU-Net v2 all-species model
+      published as `thefynnbe/xsoma3d-nnunet-all-mixed`, the rest skipped (see its `build/`).
+- [ ] XSoma3D: update the `cite` of `thefynnbe/xsoma3d-stardist3d-mice-dgc` and
+      `thefynnbe/xsoma3d-nnunet-all-mixed` once the article is published.
+- [ ] `thefynnbe/xsoma3d-nnunet-all-mixed` uses model format 0.5.16 (unreleased; needed for the
+      `blockwise` flag of `custom` processing). Re-test it with the released tools once they
+      implement 0.5.16, and commit/release the core support (staged in `core-bioimage-io-python`
+      on 2026-12-07).
+- [ ] `bioimageio.core`: in padded/tiled prediction, post-processing runs before the input padding
+      (halo) is cropped, so samplewise steps see reflect-padded content at the sample border (e.g.
+      an extra soma at the border of a tiled XSoma3D nnU-Net prediction). Crop before samplewise
+      post-processing?
 - [ ] `bioimageio.core` `StardistPostprocessing3D` asserts `labels.dtype == np.int32`, which
       fails with an empty `AssertionError` when NMS finds no object. Cast instead of asserting.
+- [x] `bioimageio.spec` `resolve_huggingface_source`: resolve the index ids
+      `huggingface/bioimage-io/descriptions/models/<user>/<repo>[/<version>]` to the copies in
+      this dataset (local `spec-bioimage-io`, `dev`, uncommitted; 2026-12-07).
+- [ ] Commit and release the `bioimageio.spec` resolver change for index ids.
 - [ ] `bioimageio.core` ONNX backend passes all available providers to onnxruntime, so on
       macOS CoreML (reduced precision) is used by default and reproducibility tests fail.
       Consider preferring `CPUExecutionProvider` for tests.

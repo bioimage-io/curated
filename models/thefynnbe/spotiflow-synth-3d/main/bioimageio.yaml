@@ -1,0 +1,293 @@
+%YAML 1.2
+---
+format_version: 0.5.12
+type: model
+id: spotiflow-synth-3d
+name: Spotiflow synthetic 3D (3D spot detection)
+description: '[AI-generated package] Spotiflow ''synth_3d'' pretrained model for sub-pixel accurate 3D
+  spot detection in fluorescence volumes, trained on synthetic data with aberrated spots and Z artifacts.
+  Original weights from the official Spotiflow release, wrapped for bioimage.io by an AI assistant (Claude,
+  Anthropic) on behalf of Fynn Beuttenmueller; not reviewed by the original authors. Outputs the spot
+  probability heatmap and detected spots with sub-pixel offsets.'
+version: '1.0'
+authors: &id002
+- name: Albert Dominguez Mantes
+  github_user: AlbertDominguez
+- name: Martin Weigert
+  github_user: maweigert
+maintainers:
+- &id001
+  name: Fynn Beuttenmueller
+  github_user: fynnbe
+packaged_by:
+- &id003
+  name: Claude Opus 5.5 (AI assistant by Anthropic)
+- *id001
+cite:
+- text: 'Dominguez Mantes, A., Herrera, A., Khven, I., Schlaeppi, A., Kyriacou, E., Tsissios, G., Skoufa,
+    E., Santangeli, L., Buglakova, E., Durmus, E. B., Manley, S., Kreshuk, A., Arendt, D., Aztekin, C.,
+    Lingner, J., La Manno, G., Weigert, M. Spotiflow: accurate and efficient spot detection for fluorescence
+    microscopy with deep stereographic flow regression. Nature Methods (2025).'
+  doi: 10.1038/s41592-025-02662-x
+- text: Spotiflow pretrained models, release 0.6.0 (synth_3d.zip).
+  url: https://github.com/weigertlab/spotiflow-models/releases/tag/0.6.0
+- text: Spotiflow - manuscript data (training/benchmark datasets). Zenodo, 2025.
+  doi: 10.5281/zenodo.14914082
+license: BSD-3-Clause
+git_repo: https://github.com/weigertlab/spotiflow
+links:
+- https://github.com/weigertlab/spotiflow-models/releases/tag/0.6.0
+- https://weigertlab.github.io/spotiflow/pretrained.html
+- https://zenodo.org/records/14914082
+tags:
+- fluorescence-light-microscopy
+- 3d
+- spot-detection
+- synthetic-data
+- spotiflow
+- unet
+- pytorch
+- onnx
+- ai-generated
+covers:
+- source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/cover.png?download=true
+  sha256: 4629e787fd2d0d2a33004f4fc7b0d0a650803359910a0fbf9039d5ad07c3b1a0
+documentation:
+  source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/README.md?download=true
+  sha256: 10b61678d4564b9a52238aec2197afcc02edd11aebd858973b45a20d11eee8f8
+timestamp: '2026-12-01T00:00:00+00:00'
+inputs:
+- id: input
+  description: 3D single-channel fluorescence volume with diffraction-limited spots
+  axes:
+  - type: batch
+  - id: channel
+    type: channel
+    channel_names:
+    - fluorescence
+  - id: z
+    type: space
+    size:
+      min: 32
+      step: 32
+    concatenable: false
+  - id: y
+    type: space
+    size:
+      min: 96
+      step: 32
+    concatenable: false
+  - id: x
+    type: space
+    size:
+      min: 96
+      step: 32
+    concatenable: false
+  test_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/test_input.npy?download=true
+    sha256: 91120b1b11b98797b451df719f252fcfa6f24de9d7fb03f8518ad492fffdf5b3
+  sample_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/sample_input.tif?download=true
+    sha256: dff96b5a8837433ee479aeed9bbcb0d9d029f2948b26504ae8b6e92c902645fc
+  data:
+    type: float32
+  preprocessing:
+  - id: ensure_dtype
+    kwargs:
+      dtype: float32
+  - id: scale_range
+    kwargs:
+      axes:
+      - channel
+      - z
+      - y
+      - x
+      min_percentile: 1.0
+      max_percentile: 99.8
+      eps: 1.0e-20
+  - id: ensure_dtype
+    kwargs:
+      dtype: float32
+outputs:
+- id: heatmap
+  description: spot probability heatmap (sigmoid of the highest-resolution Spotiflow heatmap); halo smaller than Spotiflow's tile context
+  axes:
+  - type: batch
+  - id: channel
+    type: channel
+    channel_names:
+    - probability
+  - id: z
+    type: space
+    size:
+      tensor_id: input
+      axis_id: z
+    halo: 4
+    scale: 2.0
+  - id: y
+    type: space
+    size:
+      tensor_id: input
+      axis_id: y
+    halo: 16
+    scale: 2.0
+  - id: x
+    type: space
+    size:
+      tensor_id: input
+      axis_id: x
+    halo: 16
+    scale: 2.0
+  test_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/test_output_heatmap.npy?download=true
+    sha256: 3e8feeaefcfef486f8e56cf2c2cb2d5088a40622331791344a092ffa2d2361e2
+  sample_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/sample_output_heatmap.tif?download=true
+    sha256: c5c8aa0f1cc1263806b5ee24b40ea38bccdd6bc8b9d7eb7e2b5a0c0ddec0d0de
+  data:
+    type: float32
+    range:
+    - 0.0
+    - 1.0
+- id: spots
+  description: detected spots with sub-pixel offsets, encoded as an image (see docs); halo smaller than Spotiflow's tile context, see docs
+  axes:
+  - type: batch
+  - id: channel
+    type: channel
+    channel_names:
+    - spot_id
+    - probability
+    - offset_z
+    - offset_y
+    - offset_x
+  - id: z
+    type: space
+    size:
+      tensor_id: input
+      axis_id: z
+    halo: 4
+    scale: 2.0
+  - id: y
+    type: space
+    size:
+      tensor_id: input
+      axis_id: y
+    halo: 16
+    scale: 2.0
+  - id: x
+    type: space
+    size:
+      tensor_id: input
+      axis_id: x
+    halo: 16
+    scale: 2.0
+  test_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/test_output_spots.npy?download=true
+    sha256: 1315c051ac554692b493ee4bac0f5b7c72a50284a116cdb95c038994d72ef809
+  sample_tensor:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/sample_output_spots.tif?download=true
+    sha256: 0d4143cc1d18e4da33bbc6fad7383f81b8fc6245b66c1a4e7a523c0800fed73f
+  data:
+    type: float32
+  postprocessing:
+  - id: custom
+    callable: spotiflow_spots
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/spotiflow_spots.py?download=true
+    sha256: a018a3a084cf859fdc55a70c6582da1211ebb13090d9d715f17aecc5bd4fa867
+    kwargs:
+      prob_threshold: 0.3
+      min_distance: 1
+      sigma: 1.0
+      grid:
+      - 2
+      - 2
+      - 2
+weights:
+  pytorch_state_dict:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/best.pt?download=true
+    sha256: 846d1ef438f872d50f160ad6cfb8be5b99f3f837600c52843a1391ca4eae7d4c
+    authors: *id002
+    comment: 'original weights: byte-identical copy of synth_3d/best.pt from the official synth_3d.zip
+      (spotiflow-models release 0.6.0). The architecture wrapper only replaces the dict-returning forward
+      pass by a tensor-only one.'
+    architecture:
+      source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/spotiflow_wrapper.py?download=true
+      sha256: f89662da1c71894b7363930cbb663686bbae89b952618eb805372327f9be8f09
+      callable: SpotiflowWrapper
+      kwargs:
+        backbone: unet
+        background_remover: false
+        batch_norm: true
+        compute_flow: true
+        downsample_factor: 2
+        downsample_factors:
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 2
+        dropout: 0.0
+        fmap_inc_factor: 2
+        grid:
+        - 2
+        - 2
+        - 2
+        in_channels: 1
+        initial_fmaps: 32
+        is_3d: true
+        kernel_sizes:
+        - - 3
+          - 3
+          - 3
+        - - 3
+          - 3
+          - 3
+        - - 3
+          - 3
+          - 3
+        levels: 4
+        mode: slim
+        n_convs_per_level: 3
+        out_channels: 1
+        padding: 1
+        sigma: 1.0
+    pytorch_version: '2.8'
+    dependencies:
+      source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/environment.yaml?download=true
+      sha256: b454d13aa27a4af0c111a881982c890ef5195f8ba57e58608f8ab30eecd536f9
+  torchscript:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/weights.torchscript.pt?download=true
+    sha256: dbe94077a72aa600e24d251b8da10ad97dab0895e99aa9c39bacc00cfbf74f33
+    authors:
+    - *id003
+    parent: pytorch_state_dict
+    comment: traced from the pytorch_state_dict weights with torch 2.8.0 (torch.jit.trace) by an AI assistant
+    pytorch_version: '2.8'
+  onnx:
+    source: https://huggingface.co/thefynnbe/spotiflow-synth-3d/resolve/8d067e6b9695afac35448526df6456cc429394d0/package/weights.onnx?download=true
+    sha256: 2dab5828198d91052cb7c1d0be2e4be6b6626a729bd286297fa94a9f94ed979d
+    authors:
+    - *id003
+    parent: pytorch_state_dict
+    comment: exported from the pytorch_state_dict weights with torch 2.8.0 (torch.onnx.export, dynamo=False,
+      opset 17, dynamic batch/z/y/x) by an AI assistant
+    opset_version: 17
+config:
+  spotiflow:
+    pretrained_model: synth_3d
+    prob_thresh: 0.3
+    min_distance: 1
+    subpix_radius: 0
+    grid:
+    - 2
+    - 2
+    - 2
+    spotiflow_version: 0.6.5

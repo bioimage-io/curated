@@ -14,6 +14,15 @@ update. It does not follow `main`.
 | --- | --- | --- | --- |
 | 2026-12-01 | [`a77135ce`](https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/commit/a77135cedd7ae60632aeff5502acecf3f859ac1e) | `1.0` | first upload |
 
+2026-12-01: `build/` (AI-generated build scripts and review notes) added to `main` in commit
+[`10a82922`](https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/commit/10a82922a05d4a6c611014bd07f3aa2712c1d94f). The package files are unchanged, so
+the `main` copy was not re-pinned.
+
+2026-12-04: model card (`README.md`) gets `base_model: KapoorLabs-Copenhagen/xenopus-stardist3d-nuclei-mari` in commit
+[`3fdcfee8`](https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/commit/3fdcfee837031f18a184328ceb441850976e82fb), so the Hub links the original
+repo in its model tree. The Hub infers the relation `quantized` (its usual label for format
+conversions; the weights are not quantized). README-only, not re-pinned.
+
 ## Versions
 
 ### `1.0` (2026-12-01, Hub commit `a77135ce`)

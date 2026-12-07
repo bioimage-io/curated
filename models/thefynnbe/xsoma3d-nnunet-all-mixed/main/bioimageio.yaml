@@ -1,0 +1,261 @@
+%YAML 1.2
+---
+name: XSoma3D nnU-Net Neuron Somata - all species and modalities
+description: '[AI-generated package] nnU-Net v2 segmentation of neuronal somata in label-free 3D
+  stacks of rat, mouse and human brain slices (oblique illumination and Dodt gradient contrast),
+  trained on all six XSoma3D sets (Maiurov et al.). Outputs the soma probability and instance labels
+  (original post-processing). Packaged by an AI assistant (Claude, Anthropic) on behalf of Fynn
+  Beuttenmueller; not reviewed by the original authors.'
+covers:
+  - source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/cover.png?download=true
+    sha256: 7fa7ac26eed77859a02704ffdbc32bd1f1bde21ba65b7aeea660982173178fcc
+documentation:
+  source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/README.md?download=true
+  sha256: ee7b0818a5193e1a8b4d1473a88dc5b79a2030b4802c6142930572a5f8be4780
+authors: &xsoma_authors
+  - name: Miroslav Maiurov
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0009-0005-5935-6452
+    github_user: podtyazhki1337
+  - name: Viktor Pál
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0009-0009-6467-6142
+  - name: Zoltán Péterfi
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0009-0003-1425-6410
+  - name: Mariachiara Stellato
+    affiliation: University of Bologna, Bologna, Italy
+    orcid: 0000-0003-4425-4427
+  - name: Gábor Molnár
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0000-0001-7959-139X
+  - name: Gábor Tamás
+    affiliation: University of Szeged, Szeged, Hungary
+    orcid: 0000-0002-7905-6001
+  - name: Filippo Piccinini
+    affiliation: University of Bologna, Bologna, Italy
+    orcid: 0000-0002-0371-7782
+  - name: Péter Horváth
+    affiliation: HUN-REN Biological Research Centre, Szeged, Hungary
+    orcid: 0000-0002-4492-1798
+cite:
+  - text: Pál, V., Maiurov, M., Péterfi, Z., Stellato, M., Molnár, G., Tamás, G., Piccinini, F.,
+      Horváth, P. XSoma3D a large scale neuronal dataset revealing cross species generalization
+      in label free microscopy (dataset). Zenodo, 2026.
+    doi: 10.5281/zenodo.19812777
+  - text: Maiurov, M. et al. 3d-neurons-segmentation - code for the XSoma3D dataset and benchmark
+      (software). Zenodo, 2026.
+    doi: 10.5281/zenodo.24320772
+  - text: Isensee, F., Jaeger, P. F., Kohl, S. A. A., Petersen, J., Maier-Hein, K. H. nnU-Net - a
+      self-configuring method for deep learning-based biomedical image segmentation. Nature
+      Methods 18, 203-211 (2021).
+    doi: 10.1038/s41592-020-01008-z
+license: MIT
+git_repo: https://github.com/podtyazhki1337/3d-neurons-segmentation
+links:
+  - https://huggingface.co/Podtyazhki1337/3d-neurons-segmentation
+  - https://doi.org/10.5281/zenodo.19812777
+maintainers:
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+tags:
+  - label-free-microscopy
+  - dodt-gradient-contrast
+  - oblique-illumination
+  - brightfield
+  - 3d
+  - neurons
+  - brain-slices
+  - rat
+  - mouse
+  - human
+  - semantic-segmentation
+  - instance-segmentation
+  - nnu-net
+  - unet
+  - pytorch
+  - ai-generated
+version: '1.0'
+format_version: 0.5.16
+type: model
+id: xsoma3d-nnunet-all-mixed
+inputs:
+  - id: input
+    description: 3D label-free stack (oblique or DGC) of a brain slice at the native XSoma3D voxel
+      size (about 1 um in z, 0.1-0.2 um in y and x)
+    axes:
+      - type: batch
+      - id: channel
+        type: channel
+        channel_names:
+          - microscopy
+      - id: z
+        type: space
+        size:
+          min: 32
+          step: 8
+        concatenable: false
+      - id: y
+        type: space
+        size:
+          min: 256
+          step: 64
+        concatenable: false
+      - id: x
+        type: space
+        size:
+          min: 256
+          step: 64
+        concatenable: false
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/test_input.npy?download=true
+      sha256: 36945538c8188dc57167bf575cf129aebf79a9f748661774effbc54df4f401c7
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/sample_input.tif?download=true
+      sha256: 2a4b81f0a9efde5831f08b22cc5f474c5a8b75dc961f7edbe1d9e06e64764269
+    data:
+      type: float32
+    preprocessing:
+      - id: ensure_dtype
+        kwargs:
+          dtype: float32
+      - id: zero_mean_unit_variance
+        kwargs:
+          axes:
+            - z
+            - y
+            - x
+          eps: 1e-06
+outputs:
+  - id: probability
+    description: neuronal soma probability (softmax of the nnU-Net logits, averaged over mirroring
+      test-time augmentation)
+    axes: &out_axes
+      - type: batch
+      - id: channel
+        type: channel
+        channel_names:
+          - soma
+      - id: z
+        type: space
+        size:
+          tensor_id: input
+          axis_id: z
+        halo: 8
+      - id: y
+        type: space
+        size:
+          tensor_id: input
+          axis_id: y
+        halo: 64
+      - id: x
+        type: space
+        size:
+          tensor_id: input
+          axis_id: x
+        halo: 64
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/test_output_probability.npy?download=true
+      sha256: 057aa221b04b6b9c8efd9f019b74d5c0906863d0bd39c1010561702f9c8a13ea
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/sample_output_probability.tif?download=true
+      sha256: 71be7e2667971d627e09a67b29ecc82e248a80198fc85e7145a2526d9c6a557c
+    data:
+      type: float32
+  - id: labels
+    description: neuronal soma instance labels (0 = background) from the original XSoma3D
+      post-processing of the probability
+    axes: *out_axes
+    test_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/test_output_labels.npy?download=true
+      sha256: 179b6d6f89aa930686d2b7b9fd5913be04fff216936c06ab2769d3b42eacae14
+    sample_tensor:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/sample_output_labels.tif?download=true
+      sha256: d57efe90be3ea97981e531c291e4092fa1675132f4acb1d25a14e6ce540c54ef
+    data:
+      type: int32
+    postprocessing:
+      - id: custom
+        blockwise: false
+        callable: xsoma3d_instances
+        source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/xsoma3d_instances.py?download=true
+        sha256: e11659ba0cd04059c157efcc08c390c824c927c55343c1fee92881b36e553296
+        kwargs:
+          threshold: 0.6
+          min_volume: 20000
+          min_z: 4
+          connectivity: 26
+      - id: ensure_dtype
+        kwargs:
+          dtype: int32
+packaged_by:
+  - name: Claude Opus 5.5 (AI assistant by Anthropic)
+  - name: Fynn Beuttenmueller
+    github_user: fynnbe
+weights:
+  pytorch_state_dict:
+    source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/weights.pt?download=true
+    sha256: bf9a40ac147a0ced886592f395cbc65a59183799403f3991a9aad1c6733f0523
+    authors: *xsoma_authors
+    comment: original weights (epoch 946, checkpoint_best.pth of nnunet/Dataset105_XD_AllSpecies_Mixed/nnUNetTrainer_Comet__nnUNetPlans__3d_fullres/fold_0
+      in https://huggingface.co/Podtyazhki1337/3d-neurons-segmentation, commit 16b28bf6); its
+      `network_weights` re-saved without optimizer state, values unchanged. The architecture file
+      (AI-written) wraps dynamic_network_architectures PlainConvUNet with nnU-Net's mirroring TTA
+      and softmax.
+    architecture:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/xsoma3d_nnunet.py?download=true
+      sha256: 0dc7c6a95aa4dcda2320c36087dd046d15b06fb70033e05d05265ebd1b42ef4b
+      callable: XSoma3DNnUNet
+      kwargs:
+        mirror_tta: true
+        n_stages: 7
+        features_per_stage: [32, 64, 128, 256, 320, 320, 320]
+        kernel_sizes: [[3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3]]
+        strides: [[1, 1, 1], [2, 2, 2], [2, 2, 2], [2, 2, 2], [1, 2, 2], [1, 2, 2], [1, 2, 2]]
+        n_conv_per_stage: [2, 2, 2, 2, 2, 2, 2]
+        n_conv_per_stage_decoder: [2, 2, 2, 2, 2, 2]
+        conv_bias: true
+        norm_op_kwargs:
+          eps: 1.0e-05
+          affine: true
+        dropout_op_kwargs: null
+        nonlin_kwargs:
+          inplace: true
+    pytorch_version: '2.8'
+    dependencies:
+      source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/environment.yaml?download=true
+      sha256: 850038f534629bcbca2a7484856aeea8c987a0c5fc8bd65179b036af06d3b04a
+  torchscript:
+    source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/weights_torchscript.pt?download=true
+    sha256: 4da3fa727060a3bfa45f7aea1a0e4588d2d6687689e79f04a8d360e5ba82f62e
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: pytorch_state_dict
+    comment: traced with torch.jit.trace (torch 2.8.0) on a 1x1x32x256x256 input by an AI assistant;
+      includes mirroring TTA and softmax
+    pytorch_version: '2.8'
+  onnx:
+    source: https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/weights.onnx?download=true
+    sha256: 9f0bfd27dadb936c28a350ac2341c99cf0ed1c26d33291c8e964a9df1b9b88d3
+    authors:
+      - name: Claude Opus 5.5 (AI assistant by Anthropic)
+    parent: pytorch_state_dict
+    comment: exported with torch.onnx.export (torch 2.8.0, TorchScript exporter, opset 17, dynamic
+      batch and spatial dimensions) by an AI assistant; includes mirroring TTA and softmax
+    opset_version: 17
+config:
+  nnunet:
+    configuration: 3d_fullres
+    patch_size: [32, 256, 256]
+    spacing: [1.0, 1.0, 1.0]
+    normalization: ZScoreNormalization
+    mirroring_axes: [0, 1, 2]
+  xsoma3d:
+    postprocessing:
+      threshold: 0.6
+      min_volume: 20000
+      min_z: 4
+      connectivity: 26
+    native_voxel_size_um_zyx:
+      dgc: [1.0, 0.115, 0.115]
+      oblique: [1.0, 0.171, 0.171]

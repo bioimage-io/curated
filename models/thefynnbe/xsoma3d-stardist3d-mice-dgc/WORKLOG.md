@@ -14,6 +14,15 @@ update. It does not follow `main`.
 | --- | --- | --- | --- |
 | 2026-12-01 | [`3a027da2`](https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/commit/3a027da207447a6fa7f33ce533b323058866f7c1) | `1.0` | first upload |
 
+2026-12-01: `build/` (AI-generated build scripts and review notes) added to `main` in commit
+[`406b6dd7`](https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/commit/406b6dd7dab3950077f7e0da0be73dbd8b4b82e2). The package files are unchanged, so
+the `main` copy was not re-pinned.
+
+2026-12-04: model card (`README.md`) gets `base_model: Podtyazhki1337/3d-neurons-segmentation` in commit
+[`195466ac`](https://huggingface.co/thefynnbe/xsoma3d-stardist3d-mice-dgc/commit/195466ac007f203e57fceac5da27375a9ee55b27), so the Hub links the original
+repo in its model tree. The Hub infers the relation `quantized` (its usual label for format
+conversions; the weights are not quantized). README-only, not re-pinned.
+
 ## Versions
 
 ### `1.0` (2026-12-01, Hub commit `3a027da2`)
@@ -37,7 +46,7 @@ update. It does not follow `main`.
 - On the test stack: identical to stardist `predict_instances` (36 somata). F1@0.5 against the
   ground truth 0.53 (original pipeline: 0.54 on the same region; repo: 0.564 on the test set).
 - The XSoma3D article is not published yet. Update `cite` once it is (see open items).
-- Build scripts and review notes: local `candidates/xsoma3d-stardist3d-mice-dgc/` (gitignored).
+- Build scripts and review notes: `build/` on the Hub repo's `main`.
 - Uploaded with `upload_folder` + `create_tag`; model card generated with
   `push_to_hub(..., prep_only_no_upload=True)` and patched as for `cochlea-ihc-unet2d`.
 
