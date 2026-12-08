@@ -173,7 +173,7 @@
             ]
         },
         {
-            "id": "huggingface/thefynnbe/xsoma3d-nnunet-all-mixed",
+            "id": "huggingface/bioimage-io/curated/models/thefynnbe/xsoma3d-nnunet-all-mixed",
             "type": "model",
             "versions": [
                 {

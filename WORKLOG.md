@@ -175,3 +175,138 @@ how each version was added and every `main` update, are in the model's own work 
   and make clear that the dataset holds descriptions curated by the bioimage.io team. Updated
   ids and `source` URLs in `index.json`, README, `scripts/remote_test.py`, the git remote and
   the `bioimageio.spec` resolver. The Hub redirects the old name.
+
+## 2026-12-07
+
+- **CellMap models (`huggingface.co/cellmap`, 23 repos) surveyed** (AI-generated; review notes in
+  `candidates/cellmap-common/NOTES.md`). None is on bioimage.io. Prepared candidate packages (not
+  uploaded) for the best small 3D U-Net per target: `mito-aff-resunet-setup-54` (mitochondria
+  affinities, 16 nm), `nuc-resunet-setup-56` (nuclei, 128 nm) and `er-resunet-setup-67` (ER, 8 nm).
+  Each is a light package (original state dict + `model_def.py` and TorchScript by URL at the
+  pinned commit), with an ONNX re-export with dynamic dimensions (the original is fixed to 148³),
+  `scale_linear` (x/255·2−1) and `sigmoid`, inputs `92 + 8k`, valid-convolution output
+  (`size.offset: -88`), and test data from OpenOrganelle `jrc_mus-liver` (CC BY 4.0). Format 0.5.15.
+  Skipped: near duplicates (setups 53, 55, 61, 2D students, `onnx-web-models`), the ~3 GB DaCapo
+  and fly-organelle exports (no state dict + code, normalization undocumented), project-specific
+  salivary/cerebellum selections; `jrc_mus-livers_*` have no license.
+- **Found (`bioimageio.core`):** released 0.12.0 (and the local dev checkout) cannot test
+  descriptions with a negative `size.offset`: `AxisSize(min=offset + 1)` raises
+  (`axis.py:170`), and blockwise prediction does not support outputs smaller than the input
+  block. With the first point patched in a scratch env, all non-blockwise tests pass for all three
+  packages and weight formats.
+- **Decisions on spec feedback (maintainer):**
+  - Points or tables fit into tensors with an `index` axis; no new output type needed.
+  - `parent: {url: …}` references a non-bioimage.io original (format 0.5.16, `spec-bioimage-io`
+    `dev` `f8906a62`); `base_model_relation` stays unset for packaged models.
+  - Whole-sample models: `concatenable: false` on all non-batch input axes (all indexed
+    packages already do this). Documented in README guideline 4 and in the `bioimageio.spec`
+    input-axis docstrings + JSON schema (`dev`, uncommitted).
+  - Post-processing handles the halo itself; no separate required/recommended halo (prefer a
+    larger halo when in doubt). README guideline 4; open item for `xsoma3d_instances`.
+  - Sample statistics exclude the padding added for the halo; fix in `bioimageio.core` planned
+    and implemented separately (see open items).
+- **`bioimageio.core`: statistics without halo padding** (developed in a worktree of
+  `core-bioimage-io-python` `dev` `14e8854c`, not committed): `Sample.padding` records padding
+  added by `Sample.pad` / `PredictionPipeline.apply_input_padding`, is mapped to the outputs
+  (`digest_spec.get_output_padding`, following `SizeReference`s and axis `scale`) and reduced by
+  `apply_output_cropping`. Sample and dataset statistics read members via
+  `get_member_without_padding`. New tests `tests/test_padding_statistics.py` (13 of them fail
+  without the fix). StarDist 2D `2.0` with default padding: percentiles now equal the unpadded
+  ones, but 21% of the label pixels still differ because `stardist_postprocessing` finds 74
+  instead of 65 objects in the padded output (0.7% after matching labels; corrected in the
+  model's work log, new open item).
+- **Decision (maintainer): input rescaling** is a `bioimageio.core` feature, based on the input
+  axes' `scale`; no spec change. Planned `RescaleOp` and a `rescale` option for `predict`
+  (TODO note in `core-bioimage-io-python`, uncommitted; see open items).
+- **Decisions on spec feedback, continued (maintainer):**
+  - File references stay relative to the `bioimageio.yaml` (no package-level `root` field);
+    pinned copies keep rewriting URLs with `scripts/pin_yaml.py`.
+  - Hashes other than sha256 (md5 from Zenodo): not urgent; TODO note in `bioimageio.spec`.
+  - Label outputs: needed, but must not add much overhead; TODO note in `bioimageio.spec` with
+    options (infer from data description or post-processing, explicit marker otherwise).
+  - Format versions: patch versions are updated on load; the minor version may be kept, the
+    latest is recommended (README guideline 3). The `push_to_hub` open item about keeping the
+    format version is closed.
+- **`bioimageio.core` padding fix applied** to the local `core-bioimage-io-python` checkout
+  (uncommitted): full suite in the worktree 1019 passed, 70 skipped; the new tests also pass in
+  the checkout.
+
+## 2026-12-08
+
+- **Hub candidate search** (AI-generated; keyword, tool-name and tag searches, ~3,200 hits, checked
+  against the bioimage.io collection incl. 24 staged items and this index). New shortlist and
+  decisions:
+  - **Prepared** (local candidates, nothing uploaded; format 0.5.15; all weight formats pass
+    `bioimageio test` with the released core 0.12.0 / spec 0.5.15.0; details in each `NOTES.md`):
+    - `candidates/ufish-general`: `GangCaoLab/U-FISH` general model `v1.0-alldata-ufish_c32` (MIT,
+      FISH spot detection). Original state dict by URL + two-output ONNX re-export, `custom` spot
+      calling (numpy/scipy, identical to U-FISH's). U-FISH's data-dependent input scaling is not
+      expressible; min-max chosen after comparing four rules on 56 FISH_spots images (F1 0.928 vs.
+      0.932 with U-FISH's own scaling; exact without outlier pixels).
+    - `candidates/xenopus-stardist3d-membrane`: `KapoorLabs-Copenhagen/xenopus-stardist3d-membrane-mari`
+      (BSD-3), companion of the indexed nuclei model. Works only on 8-plane stacks (z fixed to 8), finds
+      only part of the cells, used only in a training script of the paper workflow: ask the author
+      before publishing.
+    - `candidates/fibsemos-drosophila-follicle-cells`, `candidates/fibsemos-chlamydomonas`: fibsemOS
+      nnU-Net v2 2D cryo-FIB models (`sklumpe/*`, CC-BY-4.0, IMP & IMBA). Mirroring, softmax and argmax
+      inside the network (probabilities + labels), `zero_mean_unit_variance`, whole-image prediction
+      (`concatenable: false`, no halo); short trainings (epoch 73/71). Author Sven Klumpe; cite
+      Perez et al., bioRxiv 2026.05.11.724418 v2 (doi:10.64898/2026.05.11.724418), added after review.
+  - **Skipped:** `evanalyzer/*` (format copies of bioimage.io models), `vanvalenlab/torch-mesmer`
+    (gated, non-commercial, card "in progress"), `vanvalenlab/cellsam`/`cellsam3` (3.5 GB SAM pipeline
+    with detector prompting; its segmentation and tracking models could be packaged separately, see
+    review), `Owkin-Bioptimus/histoplus` (CC-BY-NC-ND, gated),
+    `recursionpharma/OpenPhenom` (non-commercial, feature extractor), `MinTTTTT/omnishim` (no license),
+    `mgflast/easymode` (cryo-ET; `global_mad` normalization before rescaling to 10 Å not expressible,
+    see review), `pytc/vEM` (j0126-specific supervised reference; must run at its 48 × 96 × 96
+    window, which a fixed size can express),
+    `AllenInstitute/aind-brain-tissue-segmentation` (trained on slices resized to 1024²; packageable
+    with a fixed 1024² input, see review),
+    `Podtyazhki1337/cytonucs` (nested, linked instance levels with prompted refinement),
+    `technoplasm/instanseg-brightfield-nuclei` (third-party mirror; InstanSeg itself is not on
+    bioimage.io: ask the InstanSeg authors to upload their packages there).
+  - **Later, if wanted:** `jiyuuchc/ucell` (MIT, flows + cell probability), `grexai/Celltouch` (MIT,
+    3D nuclei, paper in preparation), `biohub/DynaCell` (BSD-3, virtual staining, large Lightning
+    checkpoints), `csmp-hub/stardist-histo-*` (Apache-2.0, cellseg_models StarDist), U-FISH fine-tuned
+    models, `edziocodes/axonsynth` (AGPL-3.0, light-sheet axons).
+- **Found (`bioimageio.core` 0.12.0):** whole-sample (non-blocked) `predict()` pads every input by the
+  halo (`PredictionPipeline.apply_input_padding`, `_prediction_pipeline.py:430/535`), while the
+  reproducibility tests don't (`skip_input_padding=True`, `_resource_tests.py:1194`). Reported as a
+  bug, but it is **by design** (review below); only the spec docstring of `InputTensorDescr.pad`
+  contradicted it. With instance norm the halo padding changes 5–18% of the fibsemOS labels, so
+  those packages have no halo. Also reconfirmed: CoreML/MPS default devices.
+- **Review (Fynn Beuttenmueller, 2026-12-08) and follow-up** (AI-generated changes):
+  - Halo padding in whole-sample prediction is by design: the test inputs reproduce the test outputs
+    without padding; real predictions pad by the halo and crop it. Fixed the `InputTensorDescr.pad`
+    and `test_tensor` docstrings and the JSON schema in `spec-bioimage-io` (`dev`, uncommitted).
+  - Normalization statistics exclude padded regions (core `dev` `4eff8439`), so "padding after
+    preprocessing" is no longer listed as a limitation.
+  - Not limitations (by design): halo constraints (keep inference efficient, avoid overly large halos);
+    trained input size (fixed `size`) and physical size (`scale` and `unit`); resize to a fixed size
+    (describe a fixed 1024² input, the user resizes); lazy `predict()` outputs after the pipeline is
+    closed (docstring note added in core `prediction.py`, uncommitted). Third-party dependencies of
+    `pytorch_state_dict` weights go into a linked `dependencies` conda environment file: added
+    `environment.yaml` to `candidates/ufish-general` (PyTorch, numpy, scipy); both weight formats pass
+    again with the released tools.
+  - Multi-network prompting pipelines stay a limitation, but CellSAM3's segmentation models (and its
+    tracking models separately) could be packaged: next-round candidate, with the AIND brain-tissue model.
+  - StarDist 3D with no objects: already fixed on core `dev` (`776f7fa7`) with
+    `tests/test_ops_stardist.py::test_stardist_no_objects`; the test passes on `dev` and its 3D case
+    fails with 0.12.0 (`AssertionError` at `_ops_stardist.py:237`), so no new test was needed.
+  - easymode (`mgflast/easymode` @ `c3d5ac70`, GPL-3.0; code `mgflast/easymode` @ `f428ae24`):
+    3D Keras U-Nets (`unet-membrain-groupnorm`, GroupNorm, stride 32; weights-only `.h5` of subclassed
+    models, so an ONNX conversion would be needed), plus 2D `.scnm` models run by Ais and denoisers.
+    Inference: `global_mad` normalization, (x − mean) / (1.4826 · MAD) with the statistics sampled from
+    the central XY region of 32 evenly spaced z-slices, at the native pixel size, then cubic rescaling
+    to the model's 10 Å/px, reflect padding to multiples of 32, tiles 160 × 256 × 256 with 32 px
+    overlap (zero-padded at the border), optional 16-fold rotation/flip TTA, and linear rescaling of the
+    probabilities back. Blockers: no MAD-based scale, and rescaling would have to follow the
+    normalization (the planned `RescaleOp`). Legacy `global_std` models (normalization after rescaling)
+    would fit `zero_mean_unit_variance` with a 10 Å `scale`, but the Hub models are `global_mad`.
+  - `candidates/xenopus-stardist3d-membrane`: not packaged; its intended outputs could not be
+    reproduced (finds only part of the cells, not used for the paper's membrane segmentation).
+  - fibsemOS candidates: authors set to Sven Klumpe (Hugging Face account `sklumpe`, co-author of
+    the paper), fibsemOS paper added to `cite` and the documentation; formats still validate.
+- **`index.json`:** id of `thefynnbe/xsoma3d-nnunet-all-mixed` corrected from
+  `huggingface/thefynnbe/…` to `huggingface/bioimage-io/curated/models/thefynnbe/…` (missed when
+  it was indexed after the id change); yaml unchanged, so `sha256` and `updated` stay.

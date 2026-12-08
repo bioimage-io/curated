@@ -83,3 +83,10 @@ With the default `predict_*` call (input padded by the 96 px halo), outputs diff
 test outputs (21% of label pixels, 97% of `1.1` raw outputs). This happens locally too,
 because `scale_range` computes its percentiles on the reflect-padded input. See the open
 items in the root README.
+
+2026-12-07, correction: the percentiles are only part of the cause. With a core fix that
+computes statistics without the padding (local, uncommitted), the percentiles of the padded
+`2.0` prediction equal the unpadded ones (8 / 185; before 7 / 183), but 21% of the label pixels
+still differ. `stardist_postprocessing` runs on the padded output and finds 74 instead of 65
+objects, so the label IDs shift: after matching labels by overlap, 0.7% of the pixels differ
+(foreground: 1.1%). See the open items in the root README.

@@ -129,6 +129,16 @@ model format to use is `format_version: 0.5.15` (decided 2026-12-07; packages pu
 before in 0.5.12 stay as they are). Validate and test with exactly those released versions,
 not with local development installs.
 
+Format versions follow a convention (decided 2026-12-07):
+
+- The **patch** version of the format is updated on the fly when `bioimageio.spec` loads a
+  description, so a description never needs a new upload for a patch release.
+- The **minor** version may be kept (e.g. the packages published in 0.5.12 stay as they are),
+  but updating to the latest is recommended, e.g. when publishing a new version anyway.
+  Re-serializing to the latest format (as `push_to_hub` does) is therefore fine.
+- Uploading with development versions of `bioimageio.core`/`bioimageio.spec` is an exception
+  (see below).
+
 > **Exception:** a package that needs a feature only the development versions implement
 > (e.g. the `blockwise` flag of `custom` processing, format 0.5.16) uses that format and is
 > tested with the development installs (conda env `dev2`: `bioimageio.spec` from
@@ -149,6 +159,19 @@ Prefer variable inputs wherever the network allows it:
   dimensions *and* hard-coded constants (e.g. in `Reshape`/`Resize`). If the
   original weights are available, re-export with dynamic dimensions rather than
   describing a fixed size (see the StarDist example below).
+- If the network must see whole samples (e.g. instance normalization over the whole
+  input), set `concatenable: false` on all non-batch input axes. Tools then split a
+  sample into blocks only along the batch axis. Use `concatenable: applicable` only if
+  blockwise results are meaningful but not reproducible within the tolerance.
+- The `halo` is a trade-off that the package author decides: a larger halo gives better
+  results at block borders, a smaller one faster inference. If in doubt, prefer the
+  larger halo. The spec has no separate "required" and "recommended" halo.
+- Post-processing runs on the output *including* the halo; it is cropped afterwards.
+  Most steps benefit from the extra context. If a step should only consider the valid
+  region (e.g. a size filter at the sample border), a `custom` step has to take the
+  halo as an argument and implement this itself.
+- Sample statistics for normalization (e.g. the percentiles of `scale_range`) are meant
+  to be computed on the sample without the padding that tools add for the halo.
 
 ### 5. Normalization
 
@@ -319,6 +342,13 @@ If you publish a new repo, reference the found repo so the connection stays visi
   repo holds only add-on weights that need the base model. For a real fine-tune, set
   `base_model_relation: finetune` explicitly. See
   <https://huggingface.co/docs/hub/model-cards#specifying-a-base-model>.
+- **The description derives directly from a resource outside bioimage.io** (e.g. a Hub
+  repo without `bioimageio.yaml`, or a Zenodo release in the original format): from
+  model format 0.5.16 on, set `parent: {url: <original resource URL>}`. Until 0.5.16 is
+  released (guideline 3), use `links` and the documentation instead. The model card
+  still needs `base_model` added by hand for Hub repos (see above). Leave
+  `base_model_relation` unset for packaging: the Hub has no value for "packaged", and
+  we hope it adds a suitable one.
 - **The new upload only builds on the found repo's work** (e.g. re-exported from the
   same original release): don't use `parent`, because that would claim the weights
   derive from the found repo. Instead add the repo URL to `links` and explain the
@@ -352,10 +382,14 @@ See [WORKLOG.md](WORKLOG.md).
       `stardist_postprocessing` (done: `2.0`, model format 0.5.12).
 - [ ] Fix the missing `![` for output sample images in the `bioimageio.spec` model card
       template (`_hf_card.py:280`).
-- [ ] `push_to_hub`: add options to keep the description's format version and to
-      create a light package (`local_files_only=True`).
-- [ ] `push_to_hub`: allow setting `base_model` (and `base_model_relation`) without a
-      model-level `parent`, e.g. for a found repo that has no `bioimageio.yaml`.
+- [x] `push_to_hub`: add an option to keep the description's format version. Not needed
+      (2026-12-07): updating to the latest format is recommended (guideline 3). Light packages:
+      `local_files_only` is on `spec-bioimage-io` `dev`, unreleased.
+- [ ] `push_to_hub`: allow setting `base_model` without a model-level `parent` that is a
+      bioimage.io model, e.g. for a found repo that has no `bioimageio.yaml`. Since
+      `parent: {url: …}` (format 0.5.16, `spec-bioimage-io` `dev` `f8906a62`) the card
+      shows the URL as "Original resource" but sets no `base_model`. Derive it from
+      `https://huggingface.co/<repo>` URLs?
 - [ ] The released `bioimageio.spec` 0.5.12.0 is incompatible with pydantic 2.14. Pin
       `pydantic<2.14` in a patch release, or document it.
 - [ ] Update the remaining descriptions (format 0.5.7) to the current released format
@@ -372,10 +406,14 @@ See [WORKLOG.md](WORKLOG.md).
       Space (Space commit `fde9c633`, core 0.12.0 / spec 0.5.15.0; all versions pass).
 - [ ] `GradioModelAdapter.test()` (bioimageio.core) swallows the server error when the
       first attempt fails and returns `None`, so `test_model` errors have no details.
-- [ ] `bioimageio.core`: with default halo padding, `scale_range` percentiles are computed
-      on the reflect-padded input, so `predict_*` results differ from the test outputs
-      (StarDist: 21% of label pixels). Decide whether statistics should be computed on the
-      unpadded input.
+- [ ] `bioimageio.core`: with default halo padding, `scale_range` percentiles were computed
+      on the reflect-padded input. Decided (2026-12-07): statistics exclude the padding added
+      for the halo. Committed on `dev` (`4eff8439`, 2026-12-08); release it.
+- [ ] `stardist_postprocessing` runs on the padded output (as decided for post-processing), so
+      with default halo padding it finds objects in the reflect-padded border (StarDist 2D
+      `2.0`: 74 instead of 65). The label IDs shift, so 21% of the label pixels differ from the
+      test output, although only 0.7% differ after matching labels. Should the built-in step
+      take the halo into account (e.g. drop objects centered in the halo)?
 - [x] Add `base_model` to the model cards of all wrappers whose weights derive from a Hub
       repo (2026-12-04).
 - [x] Choose a structure for recording test results in this repo
@@ -398,16 +436,72 @@ See [WORKLOG.md](WORKLOG.md).
       `blockwise` flag of `custom` processing). Re-test it with the released tools once they
       implement 0.5.16, and commit/release the core support (staged in `core-bioimage-io-python`
       on 2026-12-07).
-- [ ] `bioimageio.core`: in padded/tiled prediction, post-processing runs before the input padding
+- [x] `bioimageio.core`: in padded/tiled prediction, post-processing runs before the input padding
       (halo) is cropped, so samplewise steps see reflect-padded content at the sample border (e.g.
-      an extra soma at the border of a tiled XSoma3D nnU-Net prediction). Crop before samplewise
-      post-processing?
+      an extra soma at the border of a tiled XSoma3D nnU-Net prediction). Decided (2026-12-07):
+      intended; post-processing handles the halo itself (guideline 4).
+- [ ] `thefynnbe/xsoma3d-nnunet-all-mixed`: decide whether `xsoma3d_instances` should take the
+      halo as an argument and drop objects that lie only in the padded border (new version).
 - [ ] `bioimageio.core` `StardistPostprocessing3D` asserts `labels.dtype == np.int32`, which
-      fails with an empty `AssertionError` when NMS finds no object. Cast instead of asserting.
+      fails with an empty `AssertionError` when NMS finds no object. Fixed on `dev` (`776f7fa7`,
+      early return); `tests/test_ops_stardist.py::test_stardist_no_objects` passes on `dev` and
+      fails with 0.12.0 (checked 2026-12-08). Release it.
 - [x] `bioimageio.spec` `resolve_huggingface_source`: resolve the index ids
       `huggingface/bioimage-io/curated/models/<user>/<repo>[/<version>]` to the copies in
       this dataset (local `spec-bioimage-io`, `dev`, uncommitted; 2026-12-07).
-- [ ] Commit and release the `bioimageio.spec` resolver change for index ids.
+- [ ] Release the `bioimageio.spec` resolver change for index ids (committed on `dev`).
+- [ ] CellMap candidates (`candidates/cellmap-*`, see `candidates/cellmap-common/NOTES.md`):
+      review and decide how to publish (`thefynnbe/cellmap-<repo>`, `base_model: cellmap/<repo>`);
+      blocked on the two `bioimageio.core` issues below. Ask the authors about training data and
+      the affinity offset convention.
+- [ ] `bioimageio.core`: `AxisInfo.create` sets `AxisSize(min=size.offset + 1)` for size references,
+      which raises for negative offsets (valid-convolution outputs). Use the referenced axis' minimum
+      plus the offset (at least 1).
+- [ ] `bioimageio.core`: support blockwise prediction for outputs smaller than their input blocks
+      (negative `size.offset`, halo already cropped by the model).
 - [ ] `bioimageio.core` ONNX backend passes all available providers to onnxruntime, so on
       macOS CoreML (reduced precision) is used by default and reproducibility tests fail.
       Consider preferring `CPUExecutionProvider` for tests.
+- [x] Commit the `concatenable: false` documentation in `bioimageio.spec` (`99f62e4c`).
+- [ ] `bioimageio.core`: rescale inputs (and outputs) to the voxel size given by the input axes'
+      `scale`: `RescaleOp` and `predict(..., rescale="none" | "auto" | "only-inputs" |
+      "inputs-and-outputs")`, planned 2026-12-07 (TODO note above `predict` in
+      `core-bioimage-io-python/src/bioimageio/core/prediction.py`, uncommitted). Packages that
+      need rescaled input (e.g. `thefynnbe/xsoma3d-stardist3d-mice-dgc`) already state the
+      expected voxel size in `scale`.
+- [ ] `bioimageio.spec`: accept other hashes than sha256 (e.g. md5 from Zenodo). Not urgent;
+      TODO note at `FileDescr.sha256` (`spec-bioimage-io` `dev`, uncommitted, 2026-12-07).
+- [ ] `bioimageio.spec`: mark (or infer) label outputs, for label-aware reproducibility tests,
+      nearest-neighbor rescaling and stitching. TODO note at `OutputTensorDescr` (model v0_5,
+      `dev`, uncommitted, 2026-12-07) with options: infer semantic labels from
+      `NominalOrOrdinalDataDescr`, instance labels from label-producing post-processing, and an
+      explicit marker for the rest.
+- [ ] Review the 2026-12-08 candidates (see work log and each `NOTES.md`) and decide how to proceed:
+      `ufish-general` (normalization approximation OK? fine-tuned models and 3D too?),
+      `fibsemos-drosophila-follicle-cells` and `fibsemos-chlamydomonas` (author Sven Klumpe, cite
+      Perez et al. 2026, bioRxiv; open: longer trainings? Drosophila min size 1024²).
+      `xenopus-stardist3d-membrane` is not packaged (decided 2026-12-08).
+- [ ] Candidates for a next round, unblocked by the 2026-12-08 review:
+      `AllenInstitute/aind-brain-tissue-segmentation` (fixed 1024² input, resizing left to the user),
+      `vanvalenlab/cellsam3` (segmentation models on their own; tracking models separately).
+- [ ] Ask the InstanSeg authors to publish their bioimage.io packages in the bioimage.io collection
+      (only GitHub releases and a third-party Hub mirror exist).
+- [ ] Commit the `InputTensorDescr.pad` and `test_tensor` docstring fix in `bioimageio.spec` (`dev`,
+      uncommitted, 2026-12-08; also the JSON schema): halo padding applies to blockwise and whole-sample
+      prediction (by design); only the test tensors reproduce without padding. The old docstring said
+      non-blockwise prediction pads only axes with a `pad` specification.
+- [ ] Commit the `predict()` docstring note in `bioimageio.core` (`dev`, uncommitted, 2026-12-08): lazy
+      outputs of a prediction pipeline must be computed before the pipeline is closed (by design).
+- [ ] `bioimageio.spec`: no robust normalization and no `custom` preprocessing. Blocks exact U-FISH
+      scaling (outlier-dependent range) and the easymode cryo-ET models (`mgflast/easymode`, details in
+      the 2026-12-08 work log): `global_mad` = (x − mean) / (1.4826 · MAD), with mean and MAD sampled from
+      the central region of 32 z-slices, computed at the native pixel size **before** rescaling to 10 Å.
+      Needs (a) a normalization with a MAD-based scale (e.g. `zero_mean_unit_variance` with
+      `scale: std | mad`, or a `custom` preprocessing step with the rules of `custom` post-processing) and
+      (b) the planned `RescaleOp` as a preprocessing step that runs after the normalization.
+- [ ] `bioimageio.spec`: models that are pipelines of several networks with prompting (CellSAM/CellSAM3:
+      detector boxes as SAM prompts; CytoNucs: nested StarDist levels with prompted refinement) cannot be
+      described as one model; only single forward passes with fixed processing. Their networks may be
+      packaged separately (e.g. CellSAM3 segmentation and tracking models, see candidates above).
+- [ ] `bioimageio.spec` validation: an invalid input tensor (e.g. description > 128 characters) also
+      yields a misleading "Invalid tensor axis reference" error for outputs referencing it.
