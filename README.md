@@ -9,16 +9,10 @@ tags:
 size_categories:
   - n<1K
 configs:
-  - config_name: index
-    default: true
+  - config_name: default
     data_files:
-      - split: items
-        path: index.json
-    field: items
-  - config_name: tests
-    data_files:
-      - split: results
-        path: test_summary.jsonl
+      - split: models
+        path: models.jsonl
 ---
 
 # Curated resource descriptions for bioimage.io
@@ -27,10 +21,9 @@ configs:
 models hosted on the Hugging Face Hub (later possibly other resource types), curated by the
 bioimage.io team, plus an index of them.
 
-The dataset viewer has two subsets: `index` shows the `items` of `index.json` (one row per
-described resource, with its versions), and `tests` shows `test_summary.jsonl` (one row per
-latest test result, see "Test results"). The descriptions themselves are the
-`bioimageio.yaml` files under `models/`.
+The dataset viewer shows `models.jsonl`: one row per indexed model version, with its
+timestamps and its latest test result on the bioimage.io Gradio Space (see "Test results").
+The descriptions themselves are the `bioimageio.yaml` files under `models/`.
 Each description keeps the license of the model it describes (its `license` field).
 
 Load a description with [`bioimageio.spec`](https://github.com/bioimage-io/spec-bioimage-io)
@@ -53,13 +46,13 @@ This repository is the Hugging Face dataset
 
 ```
 index.json                                   # index of all described resources
-test_summary.jsonl                           # one flat row per test result file (viewer subset `tests`)
+models.jsonl                                 # viewer table: one row per indexed version (generated)
 models/<hf_user_or_org>/<hf_repo>/<version>/bioimageio.yaml
 models/<hf_user_or_org>/<hf_repo>/<version>/<additional files, only if unavoidable>
 models/<hf_user_or_org>/<hf_repo>/<version>/tests/<backend>.json   # latest test result per backend
 models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
 scripts/remote_test.py                         # writes the tests/<backend>.json files
-scripts/test_summary.py                        # writes test_summary.jsonl
+scripts/models_table.py                        # writes models.jsonl
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
@@ -76,6 +69,7 @@ scripts/test_summary.py                        # writes test_summary.jsonl
   - update its `sha256`, `created_at` (date of the pinned commit) and `updated` in
     `index.json`
   - add a row to the "`main` updates" table in the model's `WORKLOG.md`
+  - rerun `python scripts/models_table.py`
 
   Only re-pin when files under `package/` changed, not for README-only commits.
 
@@ -109,7 +103,8 @@ the original `package/bioimageio.yaml` in the model repo instead of the curated 
 `parent` and similar references inside a `bioimageio.yaml` still use the model repo form.
 
 Whenever a `bioimageio.yaml` changes, recompute its `sha256` (`shasum -a 256 <file>`) and
-set `updated`. `source` always points to the description in this repo; the Hub commit it
+set `updated`. After any change to `index.json`, rerun `python scripts/models_table.py`
+to update the viewer table `models.jsonl`. `source` always points to the description in this repo; the Hub commit it
 pins is only in the yaml's URLs.
 
 ### Test results
@@ -131,14 +126,16 @@ result contains:
 
 Add a one-line summary of each run to the "Tests" table in the model's `WORKLOG.md`.
 
-`test_summary.jsonl` has one flat row per result file: `id`, `version`, `backend`,
+`models.jsonl`, the table the dataset viewer shows, has one row per version in `index.json`:
+`id` (without the `huggingface/bioimage-io/curated/models/` prefix), `version`,
+`created_at`, `updated`, and from the `gradio-space` result (empty if there is none):
 `tested_at`, the `test_model` and `predict` status, `stale`, `format_version`, the server's
-`bioimageio.core` and `bioimageio.spec` versions, the first `error`, and a `result` URL to
-the full result file. `remote_test.py` rewrites it after each run. `stale` is computed
-against `index.json` when the summary is written, so rerun `python scripts/test_summary.py`
-(standard library only) after changing `index.json`. The full results don't fit one table
-schema (their nested validation summaries differ between files, e.g. dict keys that are file
-URLs), so the dataset viewer shows only this summary.
+`bioimageio.core` and `bioimageio.spec` versions (`server_core`, `server_spec`), the first
+`error`, and a `result` URL to the full result file. `remote_test.py` rewrites it after each
+run. It is derived from `index.json`, so rerun `python scripts/models_table.py` (standard
+library only) after every change to `index.json`. The full results don't fit one table
+schema (their nested validation summaries differ between files, e.g. dict keys that are
+file URLs), so the viewer shows only these columns.
 
 ## Guidelines for finding and adding models
 

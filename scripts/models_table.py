@@ -1,0 +1,85 @@
+"""Write `models.jsonl`, the table the dataset viewer shows (split `models`).
+
+One flat row per indexed version (from `index.json`), joined with its latest
+`gradio-space` test result (`models/<user>/<repo>/<version>/tests/gradio-space.json`,
+written by `remote_test.py`). Test columns are empty for versions without such a result.
+
+A result is `stale` once the tested `bioimageio.yaml` differs from the `sha256` in
+`index.json`. `remote_test.py` rewrites the table after each run; rerun this script
+(standard library only) after every change to `index.json`:
+
+    python scripts/models_table.py
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parent.parent
+ID_PREFIX = "huggingface/bioimage-io/curated/models/"
+FILE_URL = "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/"
+BACKEND = "gradio-space"
+OUT = REPO / "models.jsonl"
+
+
+def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
+    if not result_path.exists():
+        return dict.fromkeys(
+            (
+                "tested_at",
+                "test_model",
+                "predict",
+                "stale",
+                "format_version",
+                "server_core",
+                "server_spec",
+                "error",
+                "result",
+            )
+        )
+
+    result = json.loads(result_path.read_text())
+    test_model = result.get("test_model", {})
+    predict = result.get("predict", {})
+    server_env = test_model.get("server_env", {})
+    return {
+        "tested_at": result.get("tested_at"),
+        "test_model": test_model.get("status"),
+        "predict": predict.get("status"),
+        "stale": result.get("description_sha256") != indexed_sha256,
+        "format_version": test_model.get("summary", {}).get("format_version"),
+        "server_core": server_env.get("bioimageio.core"),
+        "server_spec": server_env.get("bioimageio.spec"),
+        "error": result.get("error")
+        or test_model.get("error")
+        or predict.get("error")
+        or None,
+        "result": FILE_URL + result_path.relative_to(REPO).as_posix(),
+    }
+
+
+def write_table() -> Path:
+    index = json.loads((REPO / "index.json").read_text())
+    rows: list[dict[str, Any]] = []
+    for item in index["items"]:
+        model_id = item["id"].removeprefix(ID_PREFIX)
+        for v in item["versions"]:
+            folder = REPO / "models" / model_id / v["version"]
+            rows.append(
+                {
+                    "id": model_id,
+                    "version": v["version"],
+                    "created_at": v["created_at"],
+                    "updated": v["updated"],
+                    **test_columns(folder / "tests" / f"{BACKEND}.json", v["sha256"]),
+                }
+            )
+
+    OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return OUT
+
+
+if __name__ == "__main__":
+    print(f"wrote {write_table().relative_to(REPO)}")

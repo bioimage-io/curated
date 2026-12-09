@@ -352,13 +352,16 @@ how each version was added and every `main` update, are in the model's own work 
 ## 2026-12-09
 
 - **Dataset card:** `README.md` gets Hub YAML metadata (`pretty_name`, tags, `size_categories`)
-  and explicit viewer `configs`, which fixes the viewer's `FileFormatMismatchBetweenSplitsError`
+  and an explicit viewer config, which fixes the viewer's `FileFormatMismatchBetweenSplitsError`
   (it had guessed a `test` split from the `tests/` folders) and the missing-metadata warning.
-  Subsets: `index` (split `items`: the `items` of `index.json`) and `tests` (split `results`:
-  `test_summary.jsonl`). Both load locally with `datasets` 5.2.0.
-- **Test summary:** new [`scripts/test_summary.py`](scripts/test_summary.py) writes
-  `test_summary.jsonl`, one flat row per `tests/<backend>.json`; `remote_test.py` calls it after
-  each run. The full results can't be shown as a table: the JSON loader takes the schema from the
-  first file and fails on extra fields or data-valued dict keys in later files. `datasets` 5.2
-  `Json` columns would work, but only for one-object-per-line files, and Hub viewer support is
-  unverified. Current summary: 10 results, all passed, none stale.
+  The viewer shows one split, `models`, from `models.jsonl` (19 rows, loads locally with
+  `datasets` 5.2.0).
+- **Viewer table:** new [`scripts/models_table.py`](scripts/models_table.py) writes
+  `models.jsonl`: one row per indexed version (`id` without the curated prefix, `version`,
+  `created_at`, `updated`) joined with its latest `gradio-space` test result (status of
+  `test_model` and `predict`, `stale`, server versions, first error, link to the full result).
+  `remote_test.py` calls it after each run; rerun it after every change to `index.json`.
+  Currently 5 of 19 versions have a `gradio-space` result, all passed and not stale. The full
+  results can't be shown as a table: the JSON loader takes the schema from the first file and
+  fails on extra fields or data-valued dict keys in later files. `datasets` 5.2 `Json` columns
+  would work, but only for one-object-per-line files, and Hub viewer support is unverified.
