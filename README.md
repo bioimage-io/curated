@@ -1,8 +1,50 @@
+---
+pretty_name: Curated bioimage.io resource descriptions
+tags:
+  - bioimage.io
+  - bioimage-analysis
+  - microscopy
+  - biology
+  - model-zoo
+size_categories:
+  - n<1K
+configs:
+  - config_name: index
+    default: true
+    data_files:
+      - split: items
+        path: index.json
+    field: items
+  - config_name: tests
+    data_files:
+      - split: results
+        path: test_summary.jsonl
+---
+
 # Curated resource descriptions for bioimage.io
 
 [bioimage.io](https://bioimage.io) resource descriptions (`bioimageio.yaml`) for pretrained
 models hosted on the Hugging Face Hub (later possibly other resource types), curated by the
 bioimage.io team, plus an index of them.
+
+The dataset viewer has two subsets: `index` shows the `items` of `index.json` (one row per
+described resource, with its versions), and `tests` shows `test_summary.jsonl` (one row per
+latest test result, see "Test results"). The descriptions themselves are the
+`bioimageio.yaml` files under `models/`.
+Each description keeps the license of the model it describes (its `license` field).
+
+Load a description with [`bioimageio.spec`](https://github.com/bioimage-io/spec-bioimage-io)
+or [`bioimageio.core`](https://github.com/bioimage-io/core-bioimage-io-python) via its
+`source` URL from the index:
+
+```python
+from bioimageio.spec import load_description
+
+descr = load_description(
+    "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/"
+    "models/thefynnbe/stardist-2d-versatile-fluo/2.0/bioimageio.yaml"
+)
+```
 
 This repository is the Hugging Face dataset
 [`bioimage-io/curated`](https://huggingface.co/datasets/bioimage-io/curated).
@@ -11,11 +53,13 @@ This repository is the Hugging Face dataset
 
 ```
 index.json                                   # index of all described resources
+test_summary.jsonl                           # one flat row per test result file (viewer subset `tests`)
 models/<hf_user_or_org>/<hf_repo>/<version>/bioimageio.yaml
 models/<hf_user_or_org>/<hf_repo>/<version>/<additional files, only if unavoidable>
 models/<hf_user_or_org>/<hf_repo>/<version>/tests/<backend>.json   # latest test result per backend
 models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
 scripts/remote_test.py                         # writes the tests/<backend>.json files
+scripts/test_summary.py                        # writes test_summary.jsonl
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
@@ -86,6 +130,15 @@ result contains:
   the test outputs per output tensor
 
 Add a one-line summary of each run to the "Tests" table in the model's `WORKLOG.md`.
+
+`test_summary.jsonl` has one flat row per result file: `id`, `version`, `backend`,
+`tested_at`, the `test_model` and `predict` status, `stale`, `format_version`, the server's
+`bioimageio.core` and `bioimageio.spec` versions, the first `error`, and a `result` URL to
+the full result file. `remote_test.py` rewrites it after each run. `stale` is computed
+against `index.json` when the summary is written, so rerun `python scripts/test_summary.py`
+(standard library only) after changing `index.json`. The full results don't fit one table
+schema (their nested validation summaries differ between files, e.g. dict keys that are file
+URLs), so the dataset viewer shows only this summary.
 
 ## Guidelines for finding and adding models
 
@@ -368,6 +421,7 @@ Packages uploaded as private Hugging Face repos to revisit later. They are not i
 | Repo | Version | Why private | Notes |
 | --- | --- | --- | --- |
 | `thefynnbe/condensatenet-v1` | `1.0` (commit `3a6b12da`) | open questions with the original authors | AI-generated package of `rajlab/condensatenet-v1` (MIT). `rajlab/condensatepose-model` holds untrained weights, so v1 was packaged instead. Open: normalization (training 0.1/99.9 vs. inference 0.5/99.5 percentiles), their inference code uses untrained upsampling blocks, license mismatch (Apache-2.0 file vs. MIT elsewhere), Cellpose flow dynamics only approximates their post-processing. Build scripts and review notes: `build/` on the repo's `main`. Model card has `base_model: rajlab/condensatenet-v1` (2026-12-04). |
+| `thefynnbe/xenopus-stardist3d-membrane` | `1.0` (commit `4e0878dc`) | results of the original workflow not reproduced | AI-generated package of `KapoorLabs-Copenhagen/xenopus-stardist3d-membrane-mari` (BSD-3), companion of the indexed nuclei model. Reproduces StarDist's own prediction (keras + ONNX pass from the Hub tag), but works only on 8-plane stacks, detects only part of the cells on public data (S-BIAD2969) and was apparently not used for the paper's membrane segmentation. Consider asking Varun Kapoor before publishing. Build scripts, review notes and logs: `build/` on the repo's `main`. Model card has `base_model`. |
 
 ## Work log
 
@@ -477,10 +531,10 @@ See [WORKLOG.md](WORKLOG.md).
       `NominalOrOrdinalDataDescr`, instance labels from label-producing post-processing, and an
       explicit marker for the rest.
 - [ ] Review the 2026-12-08 candidates (see work log and each `NOTES.md`) and decide how to proceed:
-      `ufish-general` (normalization approximation OK? fine-tuned models and 3D too?),
+      `ufish-general` (normalization: 99.99th percentile, clip at 2, min-max; fine-tuned models and 3D too?),
       `fibsemos-drosophila-follicle-cells` and `fibsemos-chlamydomonas` (author Sven Klumpe, cite
       Perez et al. 2026, bioRxiv; open: longer trainings? Drosophila min size 1024²).
-      `xenopus-stardist3d-membrane` is not packaged (decided 2026-12-08).
+      `xenopus-stardist3d-membrane`: uploaded as a private repo (see "Private repositories").
 - [ ] Candidates for a next round, unblocked by the 2026-12-08 review:
       `AllenInstitute/aind-brain-tissue-segmentation` (fixed 1024² input, resizing left to the user),
       `vanvalenlab/cellsam3` (segmentation models on their own; tracking models separately).
@@ -492,13 +546,16 @@ See [WORKLOG.md](WORKLOG.md).
       non-blockwise prediction pads only axes with a `pad` specification.
 - [ ] Commit the `predict()` docstring note in `bioimageio.core` (`dev`, uncommitted, 2026-12-08): lazy
       outputs of a prediction pipeline must be computed before the pipeline is closed (by design).
-- [ ] `bioimageio.spec`: no robust normalization and no `custom` preprocessing. Blocks exact U-FISH
-      scaling (outlier-dependent range) and the easymode cryo-ET models (`mgflast/easymode`, details in
-      the 2026-12-08 work log): `global_mad` = (x − mean) / (1.4826 · MAD), with mean and MAD sampled from
-      the central region of 32 z-slices, computed at the native pixel size **before** rescaling to 10 Å.
-      Needs (a) a normalization with a MAD-based scale (e.g. `zero_mean_unit_variance` with
-      `scale: std | mad`, or a `custom` preprocessing step with the rules of `custom` post-processing) and
-      (b) the planned `RescaleOp` as a preprocessing step that runs after the normalization.
+- [ ] Review and commit `zero_mean_unit_variance` with `scale: mad` (`spec-bioimage-io` and
+      `core-bioimage-io-python` `dev`, uncommitted, 2026-12-08); MAD statistics can be precomputed
+      (e.g. on a center region) and passed via `fixed_dataset_statistics`.
+- [ ] `bioimageio.spec`: no `custom` preprocessing, so U-FISH's outlier-dependent scaling stays
+      approximate (99.99th percentile, clip at 2, min-max: 99% spot agreement). easymode cryo-ET models (`mgflast/easymode`, 2026-12-08 work log) still need
+      the planned `RescaleOp` as a preprocessing step **after** the normalization (they normalize at the
+      native pixel size, then rescale to 10 Å). Measured 2026-12-08 (`candidates/easymode-normalization-study`):
+      whole-sample mean / 1.4826·MAD statistics, also computed after rescaling, give Dice ≥ 0.999 to easymode's
+      own (GroupNorm absorbs the scale; centers agree within 0.002 MAD), so neither precomputed statistics
+      nor the rescaling order are needed in practice; packaging would mainly need the ONNX conversion.
 - [ ] `bioimageio.spec`: models that are pipelines of several networks with prompting (CellSAM/CellSAM3:
       detector boxes as SAM prompts; CytoNucs: nested StarDist levels with prompted refinement) cannot be
       described as one model; only single forward passes with fixed processing. Their networks may be

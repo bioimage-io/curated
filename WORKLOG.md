@@ -303,10 +303,62 @@ how each version was added and every `main` update, are in the model's own work 
     probabilities back. Blockers: no MAD-based scale, and rescaling would have to follow the
     normalization (the planned `RescaleOp`). Legacy `global_std` models (normalization after rescaling)
     would fit `zero_mean_unit_variance` with a 10 Å `scale`, but the Hub models are `global_mad`.
-  - `candidates/xenopus-stardist3d-membrane`: not packaged; its intended outputs could not be
-    reproduced (finds only part of the cells, not used for the paper's membrane segmentation).
+  - `candidates/xenopus-stardist3d-membrane`: not published, because the results of the original
+    workflow could not be reproduced with it (finds only part of the cells, not used for the paper's
+    membrane segmentation). **Private upload** instead (as for `condensatenet-v1`):
+    `thefynnbe/xenopus-stardist3d-membrane` `1.0` (commit `4e0878dc`), not indexed, see README
+    "Private repositories". Card from `push_to_hub(..., prep_only_no_upload=True)` (released spec
+    0.5.15.0), patched (`base_model`, "Related" link, status note, core >= 0.12.0 + `stardist`,
+    missing `![`, packagers). Tested from the Hub tag: the released spec doesn't send the Hub token
+    (401 for private repos), so the tag was downloaded with `snapshot_download` and tested with core
+    0.12.0 + stardist 0.9.2: `onnx` (CPU) and `keras_hdf5` pass. Local package verified against the
+    Hub (`verify_uploaded.py`, all OK) and deleted; build scripts, notes and logs (paths redacted) in
+    `build/` on `main` (`65d23ef8`). `scripts/publish_hf.py` now reads the format version for its
+    commit message from the yaml (was hard-coded 0.5.12).
+  - U-FISH: always clipping at the 99.99th percentile (variant "A") was evaluated and is worse than
+    min-max: on the 45 images without outliers it doubles the false positives (549 → 1046; F1 0.932
+    vs. 0.943), because U-FISH's "no outlier" test still allows max up to 2 × q99.99: (max − min) /
+    (q − min) has median 1.34 (quartiles 1.15–1.52, max 2.22), and the ~27 pixels above q (of 262,144)
+    are the brightest spot peaks, which clipping flattens.
+  - U-FISH preprocessing switched to the reviewer's scheme: `scale_range(0, 99.99)` → `clip(max=2)` →
+    `scale_range(0, 100)` → `scale_linear(255)`. Equal to U-FISH without outliers, outliers capped at
+    twice the 99.99th percentile (from the minimum). 56 images: F1 0.930 (min-max 0.928, U-FISH 0.932),
+    outlier images 0.878 (0.869, 0.887), spot agreement with U-FISH 0.990 (0.985). Test tensors
+    rebuilt (test image identical, 721 spots; sample image 174 → 245 spots, F1 0.819 → 0.890, U-FISH
+    0.896); both weight formats pass with the released tools.
+  - easymode normalization study (AI subagent; `candidates/easymode-normalization-study/`, results in
+    `results.json`/`tables.md`): `ribosome` and `microtubule` models, 4 CZ cryoET Data Portal tomograms
+    (10001 S. pombe lamella, 10002 RPE1, 10003 M. pneumoniae, 10518 E. coli; 6.8–13.5 Å), CPU inference on
+    a z 256 × 224 × 224 crop at 10 Å with easymode's tiling. Against easymode's own pipeline (center-region
+    stats, normalize before rescaling), on the only case with real foreground (10001 ribosome, 5.7%):
+    full-volume MAD Dice 0.9991, full-volume std 0.9993, normalize after rescaling 0.9990–0.9993, stats of
+    the crop alone 0.9994; mean |Δp| ~1e-4, max |Δp| 0.07–0.14. Centers agree within 0.002 MAD units
+    (0.010 for 10518); scales differ by up to 25%, but GroupNorm absorbs scale (×0.5/×2 → Dice ≥ 0.9995),
+    while a center shift of ±0.2 MAD costs ~2% Dice. Microtubules not really tested (no foreground in any
+    tomogram); several models found nothing on these data. Conclusion: whole-sample `scale: mad` (or
+    even `std`) is enough for a test case and for real use; precomputed statistics are not needed.
+  - `thefynnbe/xenopus-stardist3d-membrane`: test summaries of the local candidate (paths redacted)
+    uploaded to `build/tests/` on `main` (`9372a397`); the local candidate folder is deleted.
+  - `zero_mean_unit_variance` with `scale: mad` (requested in review): spec `dev` (kwarg, docs,
+    changelog, JSON schema, tests) and core `dev` (`SampleMad`/`DatasetMad` measures, in-memory exact
+    or averaged dataset MAD, operator, changelog, `tests/test_mad_normalization.py`), uncommitted.
+    Precomputed statistics (e.g. from a center region) go through `fixed_dataset_statistics`.
   - fibsemOS candidates: authors set to Sven Klumpe (Hugging Face account `sklumpe`, co-author of
     the paper), fibsemOS paper added to `cite` and the documentation; formats still validate.
 - **`index.json`:** id of `thefynnbe/xsoma3d-nnunet-all-mixed` corrected from
   `huggingface/thefynnbe/…` to `huggingface/bioimage-io/curated/models/thefynnbe/…` (missed when
   it was indexed after the id change); yaml unchanged, so `sha256` and `updated` stay.
+
+## 2026-12-09
+
+- **Dataset card:** `README.md` gets Hub YAML metadata (`pretty_name`, tags, `size_categories`)
+  and explicit viewer `configs`, which fixes the viewer's `FileFormatMismatchBetweenSplitsError`
+  (it had guessed a `test` split from the `tests/` folders) and the missing-metadata warning.
+  Subsets: `index` (split `items`: the `items` of `index.json`) and `tests` (split `results`:
+  `test_summary.jsonl`). Both load locally with `datasets` 5.2.0.
+- **Test summary:** new [`scripts/test_summary.py`](scripts/test_summary.py) writes
+  `test_summary.jsonl`, one flat row per `tests/<backend>.json`; `remote_test.py` calls it after
+  each run. The full results can't be shown as a table: the JSON loader takes the schema from the
+  first file and fails on extra fields or data-valued dict keys in later files. `datasets` 5.2
+  `Json` columns would work, but only for one-object-per-line files, and Hub viewer support is
+  unverified. Current summary: 10 results, all passed, none stale.
