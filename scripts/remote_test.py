@@ -3,8 +3,8 @@
 For each selected version, writes
 `models/<user>/<repo>/<version>/tests/<backend>.json` (overwritten on each run; git keeps
 the history). Each result records the sha256 of the tested `bioimageio.yaml`, so it is
-stale once the description changes. Afterwards it rewrites `models.jsonl` (see
-`models_table.py`).
+stale once the description changes. Afterwards it rewrites the viewer tables `models_*.jsonl`
+(see `models_table.py`).
 
 Two checks per version:
 - `test_model`: the server runs the full `bioimageio test` and returns its summary.
@@ -35,7 +35,7 @@ import numpy as np
 from bioimageio.core import create_remote_prediction_pipeline, load_model_description
 from bioimageio.core.digest_spec import get_test_input_sample, get_test_output_sample
 from bioimageio.core.remote_backends.gradio.client import GradioModelAdapter
-from models_table import write_table  # scripts/ is on sys.path when run as a script
+from models_table import write_tables  # scripts/ is on sys.path when run as a script
 
 REPO = Path(__file__).resolve().parent.parent
 ID_PREFIX = "huggingface/bioimage-io/curated/models/"
@@ -182,7 +182,8 @@ def main() -> None:
             flush=True,
         )
 
-    print(f"wrote {write_table().relative_to(REPO)}")
+    for path in write_tables():
+        print(f"wrote {path.relative_to(REPO)}")
 
 
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
-"""Write `models.jsonl`, the table the dataset viewer shows (split `models`).
+"""Write the tables the dataset viewer shows (split `models` of each subset).
 
-One flat row per indexed version (from `index.json`), joined with its latest
+- `models_main.jsonl` (subset `main`): only the `main` versions
+- `models_versioned.jsonl` (subset `versioned`): only the tagged versions
+
+Each row is a flat summary of an indexed version (from `index.json`), joined with its latest
 `gradio-space` test result (`models/<user>/<repo>/<version>/tests/gradio-space.json`,
 written by `remote_test.py`). Test columns are empty for versions without such a result.
 
 A result is `stale` once the tested `bioimageio.yaml` differs from the `sha256` in
-`index.json`. `remote_test.py` rewrites the table after each run; rerun this script
+`index.json`. `remote_test.py` rewrites the tables after each run; rerun this script
 (standard library only) after every change to `index.json`:
 
     python scripts/models_table.py
@@ -21,7 +24,8 @@ REPO = Path(__file__).resolve().parent.parent
 ID_PREFIX = "huggingface/bioimage-io/curated/models/"
 FILE_URL = "https://huggingface.co/datasets/bioimage-io/curated/resolve/main/"
 BACKEND = "gradio-space"
-OUT = REPO / "models.jsonl"
+OUT_MAIN = REPO / "models_main.jsonl"
+OUT_VERSIONED = REPO / "models_versioned.jsonl"
 
 
 def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
@@ -60,7 +64,11 @@ def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
     }
 
 
-def write_table() -> Path:
+def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def write_tables() -> list[Path]:
     index = json.loads((REPO / "index.json").read_text())
     rows: list[dict[str, Any]] = []
     for item in index["items"]:
@@ -77,9 +85,11 @@ def write_table() -> Path:
                 }
             )
 
-    OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    return OUT
+    write_jsonl(OUT_MAIN, [r for r in rows if r["version"] == "main"])
+    write_jsonl(OUT_VERSIONED, [r for r in rows if r["version"] != "main"])
+    return [OUT_MAIN, OUT_VERSIONED]
 
 
 if __name__ == "__main__":
-    print(f"wrote {write_table().relative_to(REPO)}")
+    for path in write_tables():
+        print(f"wrote {path.relative_to(REPO)}")

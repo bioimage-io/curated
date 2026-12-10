@@ -365,3 +365,6 @@ how each version was added and every `main` update, are in the model's own work 
   results can't be shown as a table: the JSON loader takes the schema from the first file and
   fails on extra fields or data-valued dict keys in later files. `datasets` 5.2 `Json` columns
   would work, but only for one-object-per-line files, and Hub viewer support is unverified.
+- **Viewer subsets:** `main` (`models_main.jsonl`, 9 rows, default) and `versioned`
+  (`models_versioned.jsonl`, the tagged versions, 10 rows) replace the all-versions table
+  `models.jsonl`, which is deleted. Both load locally.

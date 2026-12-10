@@ -9,10 +9,15 @@ tags:
 size_categories:
   - n<1K
 configs:
-  - config_name: default
+  - config_name: main
+    default: true
     data_files:
       - split: models
-        path: models.jsonl
+        path: models_main.jsonl
+  - config_name: versioned
+    data_files:
+      - split: models
+        path: models_versioned.jsonl
 ---
 
 # Curated resource descriptions for bioimage.io
@@ -21,8 +26,10 @@ configs:
 models hosted on the Hugging Face Hub (later possibly other resource types), curated by the
 bioimage.io team, plus an index of them.
 
-The dataset viewer shows `models.jsonl`: one row per indexed model version, with its
-timestamps and its latest test result on the bioimage.io Gradio Space (see "Test results").
+The dataset viewer shows one row per indexed model version, with its timestamps and its
+latest test result on the bioimage.io Gradio Space (see "Test results"). Subsets: `main` (the
+`main` branch copies, `models_main.jsonl`) and `versioned` (the version tags,
+`models_versioned.jsonl`).
 The descriptions themselves are the `bioimageio.yaml` files under `models/`.
 Each description keeps the license of the model it describes (its `license` field).
 
@@ -46,13 +53,14 @@ This repository is the Hugging Face dataset
 
 ```
 index.json                                   # index of all described resources
-models.jsonl                                 # viewer table: one row per indexed version (generated)
+models_main.jsonl                            # viewer table: one row per indexed `main` version (generated)
+models_versioned.jsonl                       # viewer table: one row per indexed version tag (generated)
 models/<hf_user_or_org>/<hf_repo>/<version>/bioimageio.yaml
 models/<hf_user_or_org>/<hf_repo>/<version>/<additional files, only if unavoidable>
 models/<hf_user_or_org>/<hf_repo>/<version>/tests/<backend>.json   # latest test result per backend
 models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
 scripts/remote_test.py                         # writes the tests/<backend>.json files
-scripts/models_table.py                        # writes models.jsonl
+scripts/models_table.py                        # writes the models_*.jsonl tables
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
@@ -104,7 +112,7 @@ the original `package/bioimageio.yaml` in the model repo instead of the curated 
 
 Whenever a `bioimageio.yaml` changes, recompute its `sha256` (`shasum -a 256 <file>`) and
 set `updated`. After any change to `index.json`, rerun `python scripts/models_table.py`
-to update the viewer table `models.jsonl`. `source` always points to the description in this repo; the Hub commit it
+to update the viewer tables `models_*.jsonl`. `source` always points to the description in this repo; the Hub commit it
 pins is only in the yaml's URLs.
 
 ### Test results
@@ -126,13 +134,14 @@ result contains:
 
 Add a one-line summary of each run to the "Tests" table in the model's `WORKLOG.md`.
 
-`models.jsonl`, the table the dataset viewer shows, has one row per version in `index.json`:
+The tables the dataset viewer shows, `models_main.jsonl` and `models_versioned.jsonl`, have
+one row per `main` or tagged version in `index.json`:
 `id` (without the `huggingface/bioimage-io/curated/models/` prefix), `version`,
 `created_at`, `updated`, and from the `gradio-space` result (empty if there is none):
 `tested_at`, the `test_model` and `predict` status, `stale`, `format_version`, the server's
 `bioimageio.core` and `bioimageio.spec` versions (`server_core`, `server_spec`), the first
-`error`, and a `result` URL to the full result file. `remote_test.py` rewrites it after each
-run. It is derived from `index.json`, so rerun `python scripts/models_table.py` (standard
+`error`, and a `result` URL to the full result file. `remote_test.py` rewrites them after each
+run. They are derived from `index.json`, so rerun `python scripts/models_table.py` (standard
 library only) after every change to `index.json`. The full results don't fit one table
 schema (their nested validation summaries differ between files, e.g. dict keys that are
 file URLs), so the viewer shows only these columns.
