@@ -409,7 +409,7 @@ how each version was added and every `main` update, are in the model's own work 
   sync overwrites direct changes on the Hub.
   [`test.yml`](.github/workflows/test.yml) re-tests every version whose `gradio-space` result is
   out of date (missing, stale, older than 7 days, or from another commit of the Space), so each
-  update of the `bioimage-io-gradio-server` Space is tested within an hour, with a client that
+  update of the `bioimage-io-gradio-server` Space is tested within 12 hours, with a client that
   matches the Space's `bioimageio.core`/`gradio_client`. Helpers: [`scripts/ci.py`](scripts/ci.py).
   See README, "CI and sync". Not active until the `HF_TOKEN` secret is set (open item).
 - **Test results** record the commit the Space runs (`server_commit`), also a new column of the

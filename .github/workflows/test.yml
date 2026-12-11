@@ -10,7 +10,7 @@ name: Test on the Gradio Space
 
 on:
   schedule:
-    - cron: "17 * * * *" # hourly: picks up Space updates within an hour
+    - cron: "17 */12 * * *" # every 12 hours: picks up Space updates within 12 hours
   push:
     branches: [main]
     paths: [index.json, "models/**/bioimageio.yaml"]

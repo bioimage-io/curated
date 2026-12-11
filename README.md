@@ -170,13 +170,13 @@ overwrites it.
   differs from GitHub's. Hub files that aren't on GitHub are deleted (except
   `.gitattributes`). `.github/` and the root `.git*` files aren't uploaded. Needs the
   repository secret `HF_TOKEN`, a Hugging Face token with write access to the dataset.
-- **Tests on the Gradio Space** (`.github/workflows/test.yml`; hourly, on pushes that change
-  `index.json` or a `bioimageio.yaml`, and manually): runs `scripts/remote_test.py` for each
-  indexed version whose `gradio-space` result is out of date:
+- **Tests on the Gradio Space** (`.github/workflows/test.yml`; every 12 hours, on pushes that
+  change `index.json` or a `bioimageio.yaml`, and manually): runs `scripts/remote_test.py` for
+  each indexed version whose `gradio-space` result is out of date:
   - there is no result yet
   - it is stale (the description changed)
   - it comes from another commit of the Space (`server_commit`), so each Space update is
-    tested within an hour
+    tested within 12 hours
   - it is older than 7 days (a restarted Space may install newer dependencies without a new
     commit)
 
