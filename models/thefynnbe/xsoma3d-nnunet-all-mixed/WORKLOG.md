@@ -27,7 +27,8 @@ the `main` copy was not re-pinned.
 - **Model format 0.5.16** (development version of `bioimageio.spec`, not released at upload
   time), because the instance post-processing needs the `blockwise: false` flag of `custom`
   processing. Released tools (core 0.12.0, spec 0.5.15.0) can't load it yet. Re-test with the
-  released tools once they implement format 0.5.16 (open item).
+  released tools once they implement format 0.5.16 (open item). Done 2026-12-10: passes with the released core
+  0.12.1 / spec 0.5.17.0 (see "Tests").
 - Weights:
   - `pytorch_state_dict`: the `network_weights` of the original checkpoint (values unchanged);
     architecture `xsoma3d_nnunet.py`, a subclass of `dynamic_network_architectures`'
@@ -64,3 +65,6 @@ the `main` copy was not re-pinned.
 | 2026-12-07 | `1.0` | local package, dev tools (spec 0.5.16.0, core 0.12.0 + `blockwise` support) | passed, all 3 weight formats (ONNX with `--devices CPUExecutionProvider`; 1 of 2.1 M label voxels differs, within tolerance) |
 | 2026-12-07 | `1.0` | Hub tag URL, dev tools (same) | passed, all 3 weight formats (same) |
 | 2026-12-07 | `1.0` | pinned copy in this repo, dev spec 0.5.16.0 | valid (IO and hash checks) |
+| 2026-12-10 | `1.0` | pinned copy in this repo (Hub commit `caec8a2e`), released core 0.12.1 / spec 0.5.17.0 (format updated on load to 0.5.17), dynamic_network_architectures 0.4.4, torch 2.15.0 | passed, all 3 weight formats (ONNX with `--devices CPUExecutionProvider`; 1 of 2.1 M label voxels differs, within tolerance) |
+| 2026-12-10 | `1.0`, `main` | `gradio-space` (Space commit `c45663a2`, core 0.12.1 / spec 0.5.17.0) | error: the Space can't import the `pytorch_state_dict` architecture (`xsoma3d_nnunet.py` needs `dynamic_network_architectures`, not installed on the Space); `test_model` returned no validation summary |
+| 2026-12-10 | `1.0` | `gradio-local-dev2` (core `dev` with the `test()`/`test_model` fixes, `400e151c`; spec 0.5.17.0; no `dynamic_network_architectures`) | `test_model`: `torchscript` and `onnx` pass all tests, `pytorch_state_dict` fails on the import (status `valid-format`); `predict`: error, the server loads the default `pytorch_state_dict` adapter and doesn't fall back |

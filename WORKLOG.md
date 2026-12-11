@@ -368,3 +368,33 @@ how each version was added and every `main` update, are in the model's own work 
 - **Viewer subsets:** `main` (`models_main.jsonl`, 9 rows, default) and `versioned`
   (`models_versioned.jsonl`, the tagged versions, 10 rows) replace the all-versions table
   `models.jsonl`, which is deleted. Both load locally.
+
+## 2026-12-10
+
+- **CellMap candidates re-checked with `bioimageio.core` 0.12.1** (released 2026-12-10, pins
+  `bioimageio.spec` 0.5.17.0). The three packages (`candidates/cellmap-*`) now use model format
+  0.5.17 with `parent: {url: https://huggingface.co/cellmap/<repo>}`, and their spatial input axes
+  are `concatenable: applicable` (InstanceNorm; guideline 4). They validate with spec 0.5.17.0.
+  0.12.1 (and core `dev` `0b01ddfc`) still sets `AxisSize(min=offset + 1)` (`axis.py:170`), so every
+  model test fails on the negative size offset. With that line patched in a scratch env, all tests
+  pass for all weight formats (blockwise along the batch axis only) and whole-sample `predict`
+  reproduces the test outputs; spatially tiled `predict` still fails (outputs smaller than their
+  input blocks). Still not publishable with released tools.
+- **Guideline 3 updated** to `bioimageio.core` 0.12.1 → `bioimageio.spec==0.5.17.0`, model format
+  0.5.17 (spec 0.5.16.0 and 0.5.17.0 released 2026-12-08). The exception example (`blockwise` flag of
+  `custom` processing) is released now; `parent: {url: …}` (format 0.5.16) no longer needs the
+  `links` workaround.
+- **Re-tested [`xsoma3d-nnunet-all-mixed`](models/thefynnbe/xsoma3d-nnunet-all-mixed/WORKLOG.md)**
+  (format 0.5.16) with the released tools: the pinned `1.0` copy passes for all three weight formats
+  with core 0.12.1 / spec 0.5.17.0 (local). On the `gradio-space` (now core 0.12.1) both copies fail,
+  because the Space lacks `dynamic_network_architectures` for the `pytorch_state_dict`
+  architecture (open item); results in `tests/gradio-space.json`, viewer tables regenerated.
+- **`GradioModelAdapter.test()` swallowing errors fixed** (core `dev` `400e151c`): `test()` and
+  `load()` raise the server error of the attempt with the model uploaded (`load()` also logged the
+  package length instead of the error), and the Gradio server's `test_model` no longer loads a
+  model adapter for the default weight format before testing. Unit tests updated/added (32 pass),
+  pyright clean, changelog `0.12.2 (not yet released)`. Checked end-to-end with a local server
+  (`gradio-local-dev2`) without `dynamic_network_architectures`: the summary for
+  `xsoma3d-nnunet-all-mixed` `1.0` reports `torchscript` and `onnx` passing and the
+  `pytorch_state_dict` import error. Server `predict` still fails: `create_model_adapter` doesn't
+  fall back for load-time errors (open item).

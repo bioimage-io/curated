@@ -1,0 +1,20 @@
+{
+  "tested_at": "2026-12-10T13:37:27Z",
+  "description_sha256": "fbcc1bb0191ce163b322d582fd04a2ecb574db10d7050a81b9c5ebb989a07475",
+  "backend": "gradio-space",
+  "server": "bioimage-io/bioimage-io-gradio-server",
+  "client_env": {
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
+    "gradio_client": "2.7.2",
+    "numpy": "2.5.5"
+  },
+  "test_model": {
+    "status": "error",
+    "error": "server returned no validation summary"
+  },
+  "predict": {
+    "status": "error",
+    "error": "AppError: Failed to import https://huggingface.co/thefynnbe/xsoma3d-nnunet-all-mixed/resolve/caec8a2e567cd0b489c63506134525e3b6953ebd/package/xsoma3d_nnunet.py?download=true"
+  }
+}

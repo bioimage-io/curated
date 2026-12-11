@@ -183,8 +183,9 @@ curl -s https://pypi.org/pypi/bioimageio.core/json | python3 -c \
   "import json,sys; i=json.load(sys.stdin)['info']; print(i['version'], [r for r in i['requires_dist'] if 'spec' in r])"
 ```
 
-As of 2026-12-07 this is `bioimageio.core 0.12.0` → `bioimageio.spec==0.5.15.0`, so the
-model format to use is `format_version: 0.5.15` (decided 2026-12-07; packages published
+As of 2026-12-10 this is `bioimageio.core 0.12.1` → `bioimageio.spec==0.5.17.0`, so the
+model format to use is `format_version: 0.5.17` (rule decided 2026-12-07, when it was
+`bioimageio.core 0.12.0` → `bioimageio.spec==0.5.15.0` and format 0.5.15; packages published
 before in 0.5.12 stay as they are). Validate and test with exactly those released versions,
 not with local development installs.
 
@@ -199,7 +200,8 @@ Format versions follow a convention (decided 2026-12-07):
   (see below).
 
 > **Exception:** a package that needs a feature only the development versions implement
-> (e.g. the `blockwise` flag of `custom` processing, format 0.5.16) uses that format and is
+> (e.g. the `blockwise` flag of `custom` processing, format 0.5.16, before its release on
+> 2026-12-08) uses that format and is
 > tested with the development installs (conda env `dev2`: `bioimageio.spec` from
 > `spec-bioimage-io`, `bioimageio.core` from `core-bioimage-io-python`). Say so in its work log
 > and re-test it with the released tools once they implement the format.
@@ -403,8 +405,9 @@ If you publish a new repo, reference the found repo so the connection stays visi
   <https://huggingface.co/docs/hub/model-cards#specifying-a-base-model>.
 - **The description derives directly from a resource outside bioimage.io** (e.g. a Hub
   repo without `bioimageio.yaml`, or a Zenodo release in the original format): from
-  model format 0.5.16 on, set `parent: {url: <original resource URL>}`. Until 0.5.16 is
-  released (guideline 3), use `links` and the documentation instead. The model card
+  model format 0.5.16 on (released, see guideline 3), set
+  `parent: {url: <original resource URL>}`. Packages in older formats use `links` and the
+  documentation instead. The model card
   still needs `base_model` added by hand for Hub repos (see above). Leave
   `base_model_relation` unset for packaging: the Hub has no value for "packaged", and
   we hope it adds a suitable one.
@@ -465,7 +468,15 @@ See [WORKLOG.md](WORKLOG.md).
 - [x] Deploy the updated `bioimage-io-gradio-server` and rerun the tests against the
       Space (Space commit `fde9c633`, core 0.12.0 / spec 0.5.15.0; all versions pass).
 - [ ] `GradioModelAdapter.test()` (bioimageio.core) swallows the server error when the
-      first attempt fails and returns `None`, so `test_model` errors have no details.
+      first attempt fails and returns `None`, so `test_model` errors have no details. Fixed on core
+      `dev` (`400e151c`, not pushed as of 2026-12-10): `test()`/`load()` raise the server error of the upload
+      attempt, and the server's `test_model` no longer loads the default weight format first, so a
+      format that fails to load is reported in the summary. Release it, then redeploy the Space.
+- [ ] `bioimageio.core`: `create_model_adapter` falls back to the next weight format only if
+      constructing an adapter fails, but adapters load lazily (`adapter.load()`), so load-time
+      errors (e.g. a missing dependency of a `pytorch_state_dict` architecture) don't fall back.
+      The Gradio server's `predict` therefore fails for `thefynnbe/xsoma3d-nnunet-all-mixed` on the
+      Space, although its `torchscript` and `onnx` weights work there.
 - [ ] `bioimageio.core`: with default halo padding, `scale_range` percentiles were computed
       on the reflect-padded input. Decided (2026-12-07): statistics exclude the padding added
       for the halo. Committed on `dev` (`4eff8439`, 2026-12-08); release it.
@@ -492,10 +503,12 @@ See [WORKLOG.md](WORKLOG.md).
       published as `thefynnbe/xsoma3d-nnunet-all-mixed`, the rest skipped (see its `build/`).
 - [ ] XSoma3D: update the `cite` of `thefynnbe/xsoma3d-stardist3d-mice-dgc` and
       `thefynnbe/xsoma3d-nnunet-all-mixed` once the article is published.
-- [ ] `thefynnbe/xsoma3d-nnunet-all-mixed` uses model format 0.5.16 (unreleased; needed for the
-      `blockwise` flag of `custom` processing). Re-test it with the released tools once they
-      implement 0.5.16, and commit/release the core support (staged in `core-bioimage-io-python`
-      on 2026-12-07).
+- [x] `thefynnbe/xsoma3d-nnunet-all-mixed` uses model format 0.5.16 (unreleased at upload; needed
+      for the `blockwise` flag of `custom` processing). Re-tested 2026-12-10 with the released core
+      0.12.1 / spec 0.5.17.0: passes for all three weight formats.
+- [ ] `bioimage-io-gradio-server` Space: add `dynamic_network_architectures` to its
+      `requirements.txt`, so the `pytorch_state_dict` weights of `thefynnbe/xsoma3d-nnunet-all-mixed`
+      can be loaded there (remote test 2026-12-10 failed on the import).
 - [x] `bioimageio.core`: in padded/tiled prediction, post-processing runs before the input padding
       (halo) is cropped, so samplewise steps see reflect-padded content at the sample border (e.g.
       an extra soma at the border of a tiled XSoma3D nnU-Net prediction). Decided (2026-12-07):
@@ -512,11 +525,12 @@ See [WORKLOG.md](WORKLOG.md).
 - [ ] Release the `bioimageio.spec` resolver change for index ids (committed on `dev`).
 - [ ] CellMap candidates (`candidates/cellmap-*`, see `candidates/cellmap-common/NOTES.md`):
       review and decide how to publish (`thefynnbe/cellmap-<repo>`, `base_model: cellmap/<repo>`);
-      blocked on the two `bioimageio.core` issues below. Ask the authors about training data and
-      the affinity offset convention.
+      blocked on the two `bioimageio.core` issues below (still present in 0.12.1, re-checked
+      2026-12-10; packages updated to format 0.5.17). Ask the authors about training data and the
+      affinity offset convention.
 - [ ] `bioimageio.core`: `AxisInfo.create` sets `AxisSize(min=size.offset + 1)` for size references,
-      which raises for negative offsets (valid-convolution outputs). Use the referenced axis' minimum
-      plus the offset (at least 1).
+      which raises for negative offsets (valid-convolution outputs). Fixed on core `dev` (`ee630e01`,
+      not pushed as of 2026-12-10; minimum 1 for negative offsets); release it.
 - [ ] `bioimageio.core`: support blockwise prediction for outputs smaller than their input blocks
       (negative `size.offset`, halo already cropped by the model).
 - [ ] `bioimageio.core` ONNX backend passes all available providers to onnxruntime, so on
