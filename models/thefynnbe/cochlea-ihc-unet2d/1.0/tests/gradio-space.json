@@ -1,0 +1,581 @@
+{
+  "tested_at": "2026-12-11T13:24:49Z",
+  "description_sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
+  "backend": "gradio-space",
+  "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
+  "client_env": {
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
+    "gradio_client": "2.7.2",
+    "numpy": "2.5.5"
+  },
+  "test_model": {
+    "status": "passed",
+    "seconds": 30.7,
+    "server_env": {
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
+    },
+    "summary": {
+      "name": "bioimageio format validation",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f948c179350> mode='r'>/bioimageio.yaml",
+      "id": "cochlea-ihc-unet2d",
+      "version": "1.0",
+      "type": "model",
+      "format_version": "0.5.17",
+      "status": "passed",
+      "metadata_completeness": 0.4909090909090909,
+      "details": [
+        {
+          "name": "Successfully created `ModelDescr` instance.",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": {
+            "file_name": "bioimageio.yaml",
+            "original_source_name": null,
+            "perform_io_checks": true,
+            "known_files": {
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/cover.png?download=true": "c09aac5287cf6a30eaaaf987b8cd7c7af2c2961c47f7cb8950e510ce17de001e",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/README.md?download=true": "d5e7cc803f08133812ca1f3de181c8cc2ba29a9ff9a878be02573fb55dbee17d",
+              "https://huggingface.co/fedeceri/cochlea-hair-cell-binary-segmentation-unet2d": null,
+              "https://github.com/fedeceri85/cochlea-hair-cell-binary-segmentation-unet2d": null,
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/test_input.npy?download=true": "177377fecf0031ea99b7142cd55543b1b57301b11fed201a0c4cdd941ca29f41",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/sample_input.tif?download=true": "a679a12b21cfb200c38899f18039397cf28644de87c84d4892c9884065d038a2",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/test_output.npy?download=true": "bd3d39ebaa86d747c5c03defeea1a835a82d723c5fd67cd715d67fe7550896bc",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/sample_output.tif?download=true": "b9d316d4339e54c152bda8b4a85f72b44ab7100ef709e55a1dc5238b0999f15f",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/cochlea_watershed.py?download=true": "3900508e6e7a1b4f49afb816d32b4d13e64b67be349b0b2156b55cd75d93bb19",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights.onnx?download=true": "6412942d8e29a2eb3a31772d81e6120e0df12dec52bf567aec81d13f09cb6737",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights_state_dict.pt?download=true": "dd3a94093295fc377eb2577e9206510f7606bd7cb47e8eaed7bc70c354bc3095",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/environment.yaml?download=true": "4155d99caa8740d0adad8e0207cd100a20c6787efea57eda9cbb73295563ddb6",
+              "https://huggingface.co/thefynnbe/cochlea-ihc-unet2d/resolve/1eaf74e6135f572599acc077ff9afea4844827f5/package/weights_torchscript.pt?download=true": "0b853f3ec52c3a8b0f504e39882efa11d0629aea0de92fe40bcfe1427f2ba83b"
+            },
+            "update_hashes": false,
+            "root": "in-memory"
+          },
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "bioimageio.spec format validation model 0.5.17",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Has expected resource type",
+          "status": "passed",
+          "loc": [
+            "type"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (pytorch_state_dict)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "pytorch_state_dict"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": "cochlea-ihc-unet2d",
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "monai>=1.3",
+              "numpy",
+              "pip",
+              "python>=3.10",
+              "pytorch>=2.0",
+              "scikit-image>=0.19,<0.28",
+              "scipy"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (pytorch_state_dict)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "pytorch_state_dict"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "pytorch_state_dict"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": "cochlea-ihc-unet2d",
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "monai>=1.3",
+              "numpy",
+              "pip",
+              "python>=3.10",
+              "pytorch>=2.0",
+              "scikit-image>=0.19,<0.28",
+              "scipy"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run pytorch_state_dict inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "pytorch_state_dict"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (torchscript)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "torchscript"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "pytorch==2.8.0",
+              "torchvision==0.23.0"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (torchscript)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "torchscript"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "torchscript"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "pytorch==2.8.0",
+              "torchvision==0.23.0"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run torchscript inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "torchscript"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        }
+      ],
+      "env": [
+        [
+          "bioimageio.core",
+          "0.12.1",
+          "",
+          ""
+        ],
+        [
+          "bioimageio.spec",
+          "0.5.17.0",
+          "",
+          ""
+        ]
+      ]
+    }
+  },
+  "predict": {
+    "status": "error",
+    "error": "AppError: Error calling function `_serialize_applied_ops`: TypeError: CustomProcessingBlockwise cannot be serialized"
+  }
+}

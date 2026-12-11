@@ -28,6 +28,26 @@ OUT_MAIN = REPO / "models_main.jsonl"
 OUT_VERSIONED = REPO / "models_versioned.jsonl"
 
 
+def result_columns(result: dict[str, Any]) -> dict[str, Any]:
+    """Flat summary of a test result (without `stale` and `result`)."""
+    test_model = result.get("test_model", {})
+    predict = result.get("predict", {})
+    server_env = test_model.get("server_env", {})
+    return {
+        "tested_at": result.get("tested_at"),
+        "test_model": test_model.get("status"),
+        "predict": predict.get("status"),
+        "format_version": test_model.get("summary", {}).get("format_version"),
+        "server_commit": result.get("server_commit"),
+        "server_core": server_env.get("bioimageio.core"),
+        "server_spec": server_env.get("bioimageio.spec"),
+        "error": result.get("error")
+        or test_model.get("error")
+        or predict.get("error")
+        or None,
+    }
+
+
 def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
     if not result_path.exists():
         return dict.fromkeys(
@@ -37,6 +57,7 @@ def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
                 "predict",
                 "stale",
                 "format_version",
+                "server_commit",
                 "server_core",
                 "server_spec",
                 "error",
@@ -45,21 +66,13 @@ def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
         )
 
     result = json.loads(result_path.read_text())
-    test_model = result.get("test_model", {})
-    predict = result.get("predict", {})
-    server_env = test_model.get("server_env", {})
+    columns = result_columns(result)
     return {
-        "tested_at": result.get("tested_at"),
-        "test_model": test_model.get("status"),
-        "predict": predict.get("status"),
+        "tested_at": columns.pop("tested_at"),
+        "test_model": columns.pop("test_model"),
+        "predict": columns.pop("predict"),
         "stale": result.get("description_sha256") != indexed_sha256,
-        "format_version": test_model.get("summary", {}).get("format_version"),
-        "server_core": server_env.get("bioimageio.core"),
-        "server_spec": server_env.get("bioimageio.spec"),
-        "error": result.get("error")
-        or test_model.get("error")
-        or predict.get("error")
-        or None,
+        **columns,
         "result": FILE_URL + result_path.relative_to(REPO).as_posix(),
     }
 

@@ -3,8 +3,10 @@
 For each selected version, writes
 `models/<user>/<repo>/<version>/tests/<backend>.json` (overwritten on each run; git keeps
 the history). Each result records the sha256 of the tested `bioimageio.yaml`, so it is
-stale once the description changes. Afterwards it rewrites the viewer tables `models_*.jsonl`
-(see `models_table.py`).
+stale once the description changes, and, for a Hugging Face Space, the commit the Space runs
+(`server_commit`). Afterwards it rewrites the viewer tables `models_*.jsonl` (see
+`models_table.py`). The `Test on the Gradio Space` workflow runs it for the versions whose
+`gradio-space` result is out of date (see `ci.py`).
 
 Two checks per version:
 - `test_model`: the server runs the full `bioimageio test` and returns its summary.
@@ -31,11 +33,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-
 from bioimageio.core import create_remote_prediction_pipeline, load_model_description
 from bioimageio.core.digest_spec import get_test_input_sample, get_test_output_sample
 from bioimageio.core.remote_backends.gradio.client import GradioModelAdapter
-from models_table import write_tables  # scripts/ is on sys.path when run as a script
+from ci import space_runtime  # scripts/ is on sys.path when run as a script
+from models_table import write_tables
 
 REPO = Path(__file__).resolve().parent.parent
 ID_PREFIX = "huggingface/bioimage-io/curated/models/"
@@ -52,6 +54,18 @@ def installed(name: str) -> str | None:
     try:
         return importlib.metadata.version(name)
     except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def server_commit(server: str) -> str | None:
+    """The commit a Hugging Face Space runs; None for a server URL."""
+    if "://" in server:
+        return None
+
+    try:
+        return space_runtime(server).get("sha")
+    except Exception as e:
+        print(f"   could not get the Space commit: {type(e).__name__}: {e}", flush=True)
         return None
 
 
@@ -159,6 +173,7 @@ def main() -> None:
             "description_sha256": hashlib.sha256(yaml.read_bytes()).hexdigest(),
             "backend": args.backend,
             "server": args.server,
+            "server_commit": server_commit(args.server),
             "client_env": client_env,
         }
         try:

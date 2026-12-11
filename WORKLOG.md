@@ -398,3 +398,26 @@ how each version was added and every `main` update, are in the model's own work 
   `xsoma3d-nnunet-all-mixed` `1.0` reports `torchscript` and `onnx` passing and the
   `pytorch_state_dict` import error. Server `predict` still fails: `create_model_adapter` doesn't
   fall back for load-time errors (open item).
+
+## 2026-12-11
+
+- **GitHub repository and CI:** the repository is now developed on GitHub at
+  [`bioimage-io/curated`](https://github.com/bioimage-io/curated), starting from the Hub's
+  history. [`sync.yml`](.github/workflows/sync.yml) uploads it to the Hugging Face dataset with
+  [`huggingface/hub-sync`](https://github.com/huggingface/hub-sync) (`v0.3.0`): one upload commit
+  per sync, so the dataset's history differs from GitHub's from now on. Push to GitHub only; the
+  sync overwrites direct changes on the Hub.
+  [`test.yml`](.github/workflows/test.yml) re-tests every version whose `gradio-space` result is
+  out of date (missing, stale, older than 7 days, or from another commit of the Space), so each
+  update of the `bioimage-io-gradio-server` Space is tested within an hour, with a client that
+  matches the Space's `bioimageio.core`/`gradio_client`. Helpers: [`scripts/ci.py`](scripts/ci.py).
+  See README, "CI and sync". Not active until the `HF_TOKEN` secret is set (open item).
+- **Test results** record the commit the Space runs (`server_commit`), also a new column of the
+  viewer tables.
+- **Checked locally:** a Python 3.13 venv with exactly the client requirements CI derives (core
+  0.12.1, gradio_client 2.7.2) against Space `c45663a2`. `stardist-2d-versatile-fluo` `2.0`
+  passes. [`cochlea-ihc-unet2d`](models/thefynnbe/cochlea-ihc-unet2d/WORKLOG.md) `1.0` passes
+  `test_model`, but remote `predict` fails: the remote pipeline can't serialize its `custom`
+  post-processing (open item). Simulated with local repositories: the report (regression,
+  work log rows) and the push loop (rebase onto a conflicting viewer table). Both workflows pass
+  `actionlint` 1.7.12.

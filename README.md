@@ -47,7 +47,9 @@ descr = load_description(
 ```
 
 This repository is the Hugging Face dataset
-[`bioimage-io/curated`](https://huggingface.co/datasets/bioimage-io/curated).
+[`bioimage-io/curated`](https://huggingface.co/datasets/bioimage-io/curated). It is developed
+on GitHub at [`bioimage-io/curated`](https://github.com/bioimage-io/curated), where CI tests
+the descriptions and syncs them to the Hub (see "CI and sync").
 
 ## Layout
 
@@ -61,6 +63,9 @@ models/<hf_user_or_org>/<hf_repo>/<version>/tests/<backend>.json   # latest test
 models/<hf_user_or_org>/<hf_repo>/WORKLOG.md   # per-model history, `main` updates, tests
 scripts/remote_test.py                         # writes the tests/<backend>.json files
 scripts/models_table.py                        # writes the models_*.jsonl tables
+scripts/ci.py                                  # helpers for the GitHub workflows
+.github/workflows/test.yml                     # tests on the Gradio Space (see "CI and sync")
+.github/workflows/sync.yml                     # syncs GitHub and the Hugging Face dataset
 ```
 
 - `<version>` is the git revision (branch or tag) of the Hugging Face model repo that
@@ -124,6 +129,8 @@ started from conda env `dev2`). Each run overwrites the file, and git keeps the 
 result contains:
 
 - `tested_at`, `backend`, `server`
+- `server_commit`: for a Hugging Face Space, the commit the Space runs (empty for a server
+  URL)
 - `description_sha256`: the result is stale once it differs from the `sha256` in
   `index.json`
 - `client_env`, and `server_env` (from the server's validation summary)
@@ -132,19 +139,61 @@ result contains:
 - `predict`: remote prediction on the test inputs without input padding, compared with
   the test outputs per output tensor
 
-Add a one-line summary of each run to the "Tests" table in the model's `WORKLOG.md`.
+Add a one-line summary of each manual run to the "Tests" table in the model's `WORKLOG.md`.
+CI adds a row only when a version's status changes (`scripts/ci.py report`); git keeps the
+history of the other CI runs.
 
 The tables the dataset viewer shows, `models_main.jsonl` and `models_versioned.jsonl`, have
 one row per `main` or tagged version in `index.json`:
 `id` (without the `huggingface/bioimage-io/curated/models/` prefix), `version`,
 `created_at`, `updated`, and from the `gradio-space` result (empty if there is none):
-`tested_at`, the `test_model` and `predict` status, `stale`, `format_version`, the server's
-`bioimageio.core` and `bioimageio.spec` versions (`server_core`, `server_spec`), the first
+`tested_at`, the `test_model` and `predict` status, `stale`, `format_version`, the Space commit
+(`server_commit`), the server's `bioimageio.core` and `bioimageio.spec` versions
+(`server_core`, `server_spec`), the first
 `error`, and a `result` URL to the full result file. `remote_test.py` rewrites them after each
 run. They are derived from `index.json`, so rerun `python scripts/models_table.py` (standard
 library only) after every change to `index.json`. The full results don't fit one table
 schema (their nested validation summaries differ between files, e.g. dict keys that are
 file URLs), so the viewer shows only these columns.
+
+## CI and sync
+
+The repository is developed on GitHub,
+[`bioimage-io/curated`](https://github.com/bioimage-io/curated), and synced to the Hugging
+Face dataset. Push to GitHub. Don't push to or edit the dataset on the Hub: the next sync
+overwrites it.
+
+- **Sync** (`.github/workflows/sync.yml`; on every push to `main`, after each commit of test
+  results, and daily): uploads `main` to the dataset with
+  [`huggingface/hub-sync`](https://github.com/huggingface/hub-sync), as one commit per sync
+  with changes ("Sync from bioimage-io/curated via hub-sync"), so the dataset's git history
+  differs from GitHub's. Hub files that aren't on GitHub are deleted (except
+  `.gitattributes`). `.github/` and the root `.git*` files aren't uploaded. Needs the
+  repository secret `HF_TOKEN`, a Hugging Face token with write access to the dataset.
+- **Tests on the Gradio Space** (`.github/workflows/test.yml`; hourly, on pushes that change
+  `index.json` or a `bioimageio.yaml`, and manually): runs `scripts/remote_test.py` for each
+  indexed version whose `gradio-space` result is out of date:
+  - there is no result yet
+  - it is stale (the description changed)
+  - it comes from another commit of the Space (`server_commit`), so each Space update is
+    tested within an hour
+  - it is older than 7 days (a restarted Space may install newer dependencies without a new
+    commit)
+
+  While the Space builds or starts, a run tests nothing and a later run picks it up. A broken
+  Space (build or runtime error) fails the run. A sleeping Space is woken only if there is
+  something to test. The client installs the `bioimageio.core` and `bioimageio.spec`
+  requirements from the Space's `requirements.txt` and the `gradio_client` version that the
+  Space's Gradio `sdk_version` pins (`scripts/ci.py requirements`).
+
+  The run commits the results and the viewer tables to `main`, adds a work log row for each
+  status change, and lists all tested versions in the run's summary. It fails if a version
+  that passed before doesn't pass any more. To test selected versions, run the workflow
+  manually (Actions → "Test on the Gradio Space" → "Run workflow"); with "force" it also
+  re-tests up-to-date results.
+
+GitHub disables scheduled workflows in public repositories after 60 days without activity;
+re-enable them on the Actions page.
 
 ## Guidelines for finding and adding models
 
@@ -438,6 +487,9 @@ See [WORKLOG.md](WORKLOG.md).
 
 ## Open items
 
+- [ ] GitHub CI (2026-12-11): set the repository secret `HF_TOKEN` (a Hugging Face token with
+      write access to the dataset `bioimage-io/curated`) and check the first runs of both workflows.
+      The first test run re-tests all versions once, because older results have no `server_commit`.
 - [x] Replace `models/yzx9/stardist-2d-versatile-fluo-onnx` (and its generated test
       tensors) with `models/thefynnbe/stardist-2d-versatile-fluo/<version>` and update
       `index.json`.
@@ -509,6 +561,10 @@ See [WORKLOG.md](WORKLOG.md).
 - [ ] `bioimage-io-gradio-server` Space: add `dynamic_network_architectures` to its
       `requirements.txt`, so the `pytorch_state_dict` weights of `thefynnbe/xsoma3d-nnunet-all-mixed`
       can be loaded there (remote test 2026-12-10 failed on the import).
+- [ ] `bioimageio.core` 0.12.1: remote prediction pipelines can't serialize `custom` processing
+      (`CustomProcessingBlockwise cannot be serialized` in `_serialize_applied_ops`), so remote
+      `predict` on the Space fails for `thefynnbe/cochlea-ihc-unet2d` `1.0` (2026-12-11), although
+      `test_model` passes. Likely the same for every package with a `custom` step.
 - [x] `bioimageio.core`: in padded/tiled prediction, post-processing runs before the input padding
       (halo) is cropped, so samplewise steps see reflect-padded content at the sample border (e.g.
       an extra soma at the border of a tiled XSoma3D nnU-Net prediction). Decided (2026-12-07):

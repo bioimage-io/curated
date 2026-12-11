@@ -1,0 +1,50 @@
+name: Sync to Hugging Face
+
+# This GitHub repository is the source of the Hugging Face dataset
+# https://huggingface.co/datasets/bioimage-io/curated. Uploads `main` to the dataset with
+# https://github.com/huggingface/hub-sync, as one commit per sync with changes. Hub files that
+# aren't on GitHub are deleted (except `.gitattributes`), so don't push to or edit the dataset
+# on the Hub. `.github/` and the root `.git*` files are not uploaded.
+#
+# Needs the repository secret HF_TOKEN: a Hugging Face token with write access to the dataset.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "47 3 * * *" # daily: retries a failed sync
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: sync-huggingface
+      cancel-in-progress: false
+    steps:
+      - name: Check the HF_TOKEN secret
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::the repository secret HF_TOKEN is not set"
+            exit 1
+          fi
+
+      # a fresh checkout: files a test run leaves behind (e.g. __pycache__) must not be uploaded
+      - uses: actions/checkout@v7
+        with:
+          ref: main # when called from test.yml: include the commit it pushed
+          lfs: true # upload file contents, not LFS pointers
+
+      - uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: bioimage-io/curated
+          repo_type: dataset
+          hf_token: ${{ secrets.HF_TOKEN }}

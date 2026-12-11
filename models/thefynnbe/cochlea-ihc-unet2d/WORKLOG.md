@@ -54,3 +54,4 @@ conversions; the weights are not quantized). README-only, not re-pinned.
 | 2026-12-01 | `1.0` | local package, released core 0.11.0 and dev2 core 0.12.0 | passed, all 3 weight formats (ONNX with `--devices CPUExecutionProvider`) |
 | 2026-12-01 | `1.0` | Hub tag URL, released core 0.11.0 and dev2 core 0.12.0 | passed, all 3 weight formats (same) |
 | 2026-12-01 | `1.0` | pinned copy in this repo, released core 0.11.0 | passed (`pytorch_state_dict`, IO and hash checks) |
+| 2026-12-11 | `1.0` | `gradio-space` (Space commit `c45663a2`, core 0.12.1 / spec 0.5.17.0), client in a clean Python 3.13 venv as in CI (core 0.12.1, gradio_client 2.7.2) | `test_model` passed; `predict` error: the remote prediction pipeline can't serialize the `custom` post-processing (`CustomProcessingBlockwise cannot be serialized`) |

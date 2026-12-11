@@ -78,6 +78,7 @@ update. It does not follow `main`.
 | 2026-11-30 | `main`, `2.0`, `1.1` | same, remote `predict` on test inputs (no halo padding, like `bioimageio test`) | passed: labels exact, `1.1` raw output max \|Δ\| 3e-5 |
 | 2026-11-30 | `main`, `2.0`, `1.1` (pinned) | Space `fde9c633` (core 0.12.0, spec 0.5.15.0), `scripts/remote_test.py` → `tests/gradio-space.json` | `test_model` passed; `predict` passed (labels exact, `1.1` max \|Δ\| 4e-5) |
 | 2026-11-30 | `main`, `2.0`, `1.1` (pinned) | local server, dev2 → `tests/gradio-local-dev2.json` | `test_model` passed; `predict` passed (labels exact, `1.1` max \|Δ\| 3e-5) |
+| 2026-12-11 | `2.0` | `gradio-space` (Space commit `c45663a2`, core 0.12.1 / spec 0.5.17.0), client in a clean Python 3.13 venv as in CI (core 0.12.1, gradio_client 2.7.2) | `test_model` passed; `predict` passed (max \|Δ\| 0) |
 
 With the default `predict_*` call (input padded by the 96 px halo), outputs differ from the
 test outputs (21% of label pixels, 97% of `1.1` raw outputs). This happens locally too,
