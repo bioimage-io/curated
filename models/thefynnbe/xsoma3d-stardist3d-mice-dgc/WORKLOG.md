@@ -57,3 +57,4 @@ conversions; the weights are not quantized). README-only, not re-pinned.
 | 2026-12-01 | `1.0` | local package, released core 0.11.0 and dev2 core 0.12.0 | passed, both weight formats (ONNX with `--devices CPUExecutionProvider`) |
 | 2026-12-01 | `1.0` | Hub tag URL, released core 0.11.0 and dev2 core 0.12.0 | passed, both weight formats (same) |
 | 2026-12-01 | `1.0` | pinned copy in this repo, released core 0.11.0 | passed (`onnx` on CPU, IO and hash checks) |
+| 2026-12-12 | `1.0`, `main` | `gradio-space` CI ([run](https://github.com/bioimage-io/curated/actions/runs/48988107266)), Space commit `c45663a2`, core 0.12.1 / spec 0.5.17.0 | test_model passed, predict passed |

@@ -1,0 +1,21 @@
+{
+  "tested_at": "2026-12-12T15:20:22Z",
+  "description_sha256": "33c28092dda43a0ebca5824180beed8898e33865cf49189d98724af3312d0d33",
+  "backend": "gradio-space",
+  "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
+  "client_env": {
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
+    "gradio_client": "2.7.2",
+    "numpy": "2.5.5"
+  },
+  "test_model": {
+    "status": "error",
+    "error": "server returned no validation summary"
+  },
+  "predict": {
+    "status": "error",
+    "error": "AppError: Failed to import https://huggingface.co/thefynnbe/spotiflow-general/resolve/7c1d0e798dc22e175cb4406074c2df647da9784d/package/spotiflow_wrapper.py?download=true"
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "tested_at": "2026-12-12T15:16:46Z",
+  "description_sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
+  "backend": "gradio-space",
+  "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
+  "client_env": {
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
+    "gradio_client": "2.7.2",
+    "numpy": "2.5.5"
+  },
+  "test_model": {
+    "status": "passed",
+    "seconds": 195.5,
+    "server_env": {
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
+    },
+    "summary": {
+      "name": "bioimageio format validation",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f94c4224720> mode='r'>/bioimageio.yaml",
+      "id": "xenopus-stardist3d-nuclei",
+      "version": "1.0",
+      "type": "model",
+      "format_version": "0.5.17",
+      "status": "passed",
+      "metadata_completeness": 0.4375,
+      "details": [
+        {
+          "name": "Successfully created `ModelDescr` instance.",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": {
+            "file_name": "bioimageio.yaml",
+            "original_source_name": null,
+            "perform_io_checks": true,
+            "known_files": {
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/cover.png?download=true": "c98b58ba1db57b94f187908b0ed7a71c873fbce2345c85cff5ed99b937497173",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/README.md?download=true": "4e57a50b02e5ce22a6aada0ac3913300e8ad070b3ae0c88f046c9e2c881b42ed",
+              "https://huggingface.co/KapoorLabs-Copenhagen/xenopus-stardist3d-nuclei-mari": null,
+              "https://github.com/Kapoorlabs-CAPED/KapoorLabs-VollSeg": null,
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/test_input.npy?download=true": "27342a73a1f695b2cd8b9d06aaf928fed3ca26064fcb464a96c0339e64f089b5",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/sample_input.tif?download=true": "c07c71dae69e78ceaba45df3d648bb965c4c15637306c99d085fce60dc938c43",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/test_output.npy?download=true": "3d8b4909caf95cdcc93f590b211579f2686326e5b9a3d745fcf41d5dc3e9d745",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/sample_output.tif?download=true": "2ab1b86d952b736097d0dadeaedcf30b2b7362f7aac37ff26a9bff0f856d55b3",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/weights_keras.h5?download=true": "fc4a4b91c9e988f6b11b6c5906b19bbc10a54b481e9686b081c6bf5ae6152460",
+              "https://huggingface.co/thefynnbe/xenopus-stardist3d-nuclei/resolve/a77135cedd7ae60632aeff5502acecf3f859ac1e/package/weights.onnx?download=true": "073a57b7f11ddf0979e5f96a4e32797e61e6c8c40fce5c32b9466c0fce3420e5"
+            },
+            "update_hashes": false,
+            "root": "in-memory"
+          },
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "bioimageio.spec format validation model 0.5.17",
+          "status": "passed",
+          "loc": [],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Has expected resource type",
+          "status": "passed",
+          "loc": [
+            "type"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (keras_hdf5)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "keras_hdf5"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "tensorflow ==2.21"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (keras_hdf5)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "keras_hdf5"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "keras_hdf5"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "pip",
+              "tensorflow ==2.21"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run keras_hdf5 inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "keras_hdf5"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Reproduce test outputs from test inputs (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Reproduce test outputs from test inputs blockwise (onnx)",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Duplicated test inputs along the singleton batch dimension for blockwise reproduction.",
+              "type": "bioimageio.core",
+              "severity": 20
+            },
+            {
+              "loc": [
+                "weights",
+                "onnx"
+              ],
+              "msg": "Output `labels`: all elements agree with expected values. ",
+              "type": "bioimageio.core",
+              "severity": 20
+            }
+          ],
+          "context": null,
+          "recommended_env": {
+            "name": null,
+            "channels": [
+              "conda-forge",
+              "nodefaults"
+            ],
+            "dependencies": [
+              "conda-forge::bioimageio.core>=0.9.4",
+              "onnxruntime",
+              "pip"
+            ]
+          },
+          "saved_conda_compare": "Failed to run `conda compare`: [Errno 2] No such file or directory: 'conda'"
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 1 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 0",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 1",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        },
+        {
+          "name": "Run onnx inference for inputs with batch_size: 2 and size parameter n: 2",
+          "status": "passed",
+          "loc": [
+            "weights",
+            "onnx"
+          ],
+          "errors": [],
+          "warnings": [],
+          "context": null,
+          "recommended_env": null,
+          "saved_conda_compare": null
+        }
+      ],
+      "env": [
+        [
+          "bioimageio.core",
+          "0.12.1",
+          "",
+          ""
+        ],
+        [
+          "bioimageio.spec",
+          "0.5.17.0",
+          "",
+          ""
+        ]
+      ]
+    }
+  },
+  "predict": {
+    "status": "passed",
+    "seconds": 20.4,
+    "skip_input_padding": true,
+    "skip_output_cropping": true,
+    "rtol": 0.0001,
+    "atol": 0.0001,
+    "outputs": {
+      "labels": {
+        "ok": true,
+        "max_abs_diff": 0.0,
+        "frac_mismatch": 0.0
+      }
+    }
+  }
+}

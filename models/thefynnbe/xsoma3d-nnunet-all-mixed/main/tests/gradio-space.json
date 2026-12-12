@@ -1,8 +1,9 @@
 {
-  "tested_at": "2026-12-10T13:37:27Z",
+  "tested_at": "2026-12-12T15:20:49Z",
   "description_sha256": "fbcc1bb0191ce163b322d582fd04a2ecb574db10d7050a81b9c5ebb989a07475",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
   "client_env": {
     "bioimageio.core": "0.12.1",
     "bioimageio.spec": "0.5.17.0",

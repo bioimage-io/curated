@@ -1,28 +1,29 @@
 {
-  "tested_at": "2026-11-30T22:59:01Z",
+  "tested_at": "2026-12-12T15:05:56Z",
   "description_sha256": "437bd102ffb07b3fd94c3e6ed511bdd7bedc01e0d0f9a754df06a870e7d517e7",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
   "client_env": {
-    "bioimageio.core": "0.12.0",
-    "bioimageio.spec": "0.5.14.3",
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
     "gradio_client": "2.7.2",
     "numpy": "2.5.5"
   },
   "test_model": {
     "status": "passed",
-    "seconds": 38.1,
+    "seconds": 40.8,
     "server_env": {
-      "bioimageio.spec": "0.5.15.0",
-      "bioimageio.core": "0.12.0"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f1caea3dc10> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f95088b1d50> mode='r'>/bioimageio.yaml",
       "id": "stardist-2d-versatile-fluo",
       "version": "2.0",
       "type": "model",
-      "format_version": "0.5.15",
+      "format_version": "0.5.17",
       "status": "passed",
       "metadata_completeness": 0.4421052631578947,
       "details": [
@@ -54,7 +55,7 @@
           "saved_conda_compare": null
         },
         {
-          "name": "bioimageio.spec format validation model 0.5.15",
+          "name": "bioimageio.spec format validation model 0.5.17",
           "status": "passed",
           "loc": [],
           "errors": [],
@@ -388,14 +389,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.15.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.0",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
@@ -404,7 +405,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 5.3,
+    "seconds": 7.4,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,

@@ -48,3 +48,4 @@ custom step and wrapper, the 2D benchmark results and the common notes.
 | 2026-12-01 | `1.0` | local package, released core 0.11.0 and dev2 core 0.12.0 | passed, all 3 weight formats (ONNX with `--devices CPUExecutionProvider`; state dict in env clones with `spotiflow` 0.6.5) |
 | 2026-12-01 | `1.0` | Hub tag URL, released core 0.11.0 and dev2 core 0.12.0 | passed, all 3 weight formats (ONNX with `--devices CPUExecutionProvider`; state dict in env clones with `spotiflow` 0.6.5) |
 | 2026-12-01 | `1.0` | pinned copy in this repo, released spec 0.5.12.0 | valid (IO and hash checks) |
+| 2026-12-12 | `1.0`, `main` | `gradio-space` CI ([run](https://github.com/bioimage-io/curated/actions/runs/48988107266)), Space commit `c45663a2` | test_model error, predict error: server returned no validation summary |

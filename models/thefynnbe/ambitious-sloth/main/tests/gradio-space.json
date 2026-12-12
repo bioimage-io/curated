@@ -1,28 +1,29 @@
 {
-  "tested_at": "2026-11-30T23:01:15Z",
+  "tested_at": "2026-12-12T14:54:35Z",
   "description_sha256": "e0d9a01c94e45053ea84081e65868eacc9f64072fea716ef78801cf197b34533",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
+  "server_commit": "c45663a2e46f4ccf05c76b589bc0d0cda4ddaba0",
   "client_env": {
-    "bioimageio.core": "0.12.0",
-    "bioimageio.spec": "0.5.14.3",
+    "bioimageio.core": "0.12.1",
+    "bioimageio.spec": "0.5.17.0",
     "gradio_client": "2.7.2",
     "numpy": "2.5.5"
   },
   "test_model": {
     "status": "passed",
-    "seconds": 169.8,
+    "seconds": 297.3,
     "server_env": {
-      "bioimageio.spec": "0.5.15.0",
-      "bioimageio.core": "0.12.0"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f1dc0c04770> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f93b440ffb0> mode='r'>/bioimageio.yaml",
       "id": "ambitious-sloth",
       "version": 1.3,
       "type": "model",
-      "format_version": "0.5.15",
+      "format_version": "0.5.17",
       "status": "passed",
       "metadata_completeness": 0.5431034482758621,
       "details": [
@@ -56,7 +57,7 @@
           "saved_conda_compare": null
         },
         {
-          "name": "bioimageio.spec format validation model 0.5.15",
+          "name": "bioimageio.spec format validation model 0.5.17",
           "status": "passed",
           "loc": [],
           "errors": [],
@@ -366,14 +367,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.15.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.0",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
@@ -382,7 +383,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 34.5,
+    "seconds": 37.3,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,
@@ -390,7 +391,7 @@
     "outputs": {
       "prediction": {
         "ok": true,
-        "max_abs_diff": 5.066394805908203E-7,
+        "max_abs_diff": 5.066394805908203e-07,
         "frac_mismatch": 0.0
       }
     }
