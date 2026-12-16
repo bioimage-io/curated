@@ -421,3 +421,12 @@ how each version was added and every `main` update, are in the model's own work 
   post-processing (open item). Simulated with local repositories: the report (regression,
   work log rows) and the push loop (rebase onto a conflicting viewer table). Both workflows pass
   `actionlint` 1.7.12.
+
+## 2026-12-16
+
+- **CI fix:** `test.yml` failed with `KeyError: 'sha'` in `scripts/ci.py select` while the Space
+  slept: the runtime of a sleeping Space has no `sha`. The new helper `space_commit` then takes the
+  latest commit of the Space repo, which the Space has built and runs when it wakes up. After waking
+  the Space, `select` re-reads the commit from the runtime and re-selects if it differs.
+  `remote_test.py` uses the same helper. Checked against the sleeping Space: commit `c45663a2`
+  (the last tested one), nothing selected.

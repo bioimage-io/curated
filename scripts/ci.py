@@ -27,6 +27,7 @@ Under GitHub Actions, the commands also set step outputs: `select`: `commit`, `v
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -35,7 +36,7 @@ import sys
 import time
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +63,21 @@ def fetch(url: str) -> bytes:
 def space_runtime(space: str = SPACE) -> dict[str, Any]:
     """Runtime of a Hugging Face Space, e.g. its `stage` and the commit it runs (`sha`)."""
     return json.loads(fetch(f"https://huggingface.co/api/spaces/{space}/runtime"))
+
+
+def space_commit(
+    space: str = SPACE, runtime: dict[str, Any] | None = None
+) -> str | None:
+    """The commit a Hugging Face Space runs.
+
+    The runtime of a sleeping Space has no `sha`. Then this is the latest commit of the Space
+    repo, which the Space has built (a push rebuilds it) and runs when it wakes up.
+    """
+    runtime = space_runtime(space) if runtime is None else runtime
+    if sha := runtime.get("sha"):
+        return sha
+
+    return json.loads(fetch(f"https://huggingface.co/api/spaces/{space}")).get("sha")
 
 
 def set_outputs(**outputs: str) -> None:
@@ -91,7 +107,7 @@ def outdated(
 ) -> dict[str, str]:
     """Map `<id>/<version>` of the versions to test to the reason."""
     index = json.loads((REPO / "index.json").read_text())
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     reasons: dict[str, str] = {}
     matched = False
     for item in index["items"]:
@@ -129,8 +145,9 @@ def wake(runtime: dict[str, Any]) -> None:
     domain = runtime["domains"][0]["domain"]
     print(f"waking up the Space ({domain})", flush=True)
     try:
-        fetch(f"https://{domain}/")
-    except Exception as e:  # the first request may time out while the Space starts
+        _ = fetch(f"https://{domain}/")
+    # the first request may time out or fail while the Space starts
+    except (OSError, http.client.HTTPException) as e:
         print(f"  {type(e).__name__}: {e}", flush=True)
 
     deadline = time.monotonic() + WAKE_TIMEOUT_MIN * 60
@@ -147,10 +164,13 @@ def wake(runtime: dict[str, Any]) -> None:
 def cmd_select(args: argparse.Namespace) -> None:
     runtime = space_runtime()
     stage = runtime["stage"]
-    commit = runtime["sha"]
+    commit = space_commit(runtime=runtime)
     print(f"Space {SPACE}: {stage}, commit {commit}")
     if stage in BROKEN:
         sys.exit(f"::error::Space {SPACE} is broken: {stage} (commit {commit})")
+
+    if not commit:
+        sys.exit(f"::error::could not get the commit of Space {SPACE} ({stage})")
 
     if stage not in ("RUNNING", "SLEEPING"):
         print(
@@ -168,6 +188,13 @@ def cmd_select(args: argparse.Namespace) -> None:
         print("all selected results are up to date")
     elif stage == "SLEEPING":
         wake(runtime)
+        # the commit of a sleeping Space was taken from its repo; check the running one
+        if (running := space_commit()) and running != commit:
+            print(f"the Space runs commit {running}, not {commit}")
+            commit = running
+            reasons = outdated(
+                commit, timedelta(days=args.max_age_days), args.force, args.select
+            )
 
     set_outputs(commit=commit, versions=" ".join(reasons))
 
@@ -293,7 +320,7 @@ def add_worklog_row(path: Path, row: str) -> None:
     else:
         lines[start + 1 : start + 1] = ["", *TESTS_TABLE_HEAD, row]
 
-    path.write_text("\n".join(lines) + "\n")
+    _ = path.write_text("\n".join(lines) + "\n")
 
 
 def cmd_report(args: argparse.Namespace) -> None:
@@ -328,7 +355,7 @@ def cmd_report(args: argparse.Namespace) -> None:
                 version
             )
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
     for (model, test_setup, result, before), versions in changes.items():
         row = f"| {today} | {', '.join(f'`{v}`' for v in versions)} | {test_setup} | {cell(result)}"
         row += f" (before: {cell(before)}) |" if before != "no result" else " |"
@@ -352,7 +379,7 @@ def cmd_report(args: argparse.Namespace) -> None:
     print(report)
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a") as f:
-            f.write(report + "\n")
+            _ = f.write(report + "\n")
 
     if args.message_file:
         body = [
@@ -373,9 +400,11 @@ def main() -> None:
     sub = parser.add_subparsers(required=True)
 
     select = sub.add_parser("select", help="versions whose results are out of date")
-    select.add_argument("--force", action="store_true", help="also up-to-date versions")
-    select.add_argument("--max-age-days", type=float, default=7)
-    select.add_argument(
+    _ = select.add_argument(
+        "--force", action="store_true", help="also up-to-date versions"
+    )
+    _ = select.add_argument("--max-age-days", type=float, default=7)
+    _ = select.add_argument(
         "select",
         nargs="*",
         help=f"'{ID_PREFIX}<user>/<repo>' or '.../<version>'; default: all indexed versions",
@@ -383,11 +412,13 @@ def main() -> None:
     select.set_defaults(func=cmd_select)
 
     requirements = sub.add_parser("requirements", help="client matching the Space")
-    requirements.add_argument("--commit", required=True, help="Space commit")
+    _ = requirements.add_argument("--commit", required=True, help="Space commit")
     requirements.set_defaults(func=cmd_requirements)
 
     report = sub.add_parser("report", help="summarize changed results")
-    report.add_argument("--message-file", type=Path, help="write a commit message here")
+    _ = report.add_argument(
+        "--message-file", type=Path, help="write a commit message here"
+    )
     report.set_defaults(func=cmd_report)
 
     args = parser.parse_args()

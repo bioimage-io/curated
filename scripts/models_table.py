@@ -78,7 +78,7 @@ def test_columns(result_path: Path, indexed_sha256: str) -> dict[str, Any]:
 
 
 def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
-    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    _ = path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 def write_tables() -> list[Path]:

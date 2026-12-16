@@ -24,11 +24,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import importlib.metadata
 import json
 import time
 import traceback
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,8 @@ import numpy as np
 from bioimageio.core import create_remote_prediction_pipeline, load_model_description
 from bioimageio.core.digest_spec import get_test_input_sample, get_test_output_sample
 from bioimageio.core.remote_backends.gradio.client import GradioModelAdapter
-from ci import space_runtime  # scripts/ is on sys.path when run as a script
+from bioimageio.spec.summary import ValidationSummary
+from ci import space_commit  # scripts/ is on sys.path when run as a script
 from models_table import write_tables
 
 REPO = Path(__file__).resolve().parent.parent
@@ -47,7 +49,7 @@ RTOL = ATOL = 1e-4
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def installed(name: str) -> str | None:
@@ -63,8 +65,8 @@ def server_commit(server: str) -> str | None:
         return None
 
     try:
-        return space_runtime(server).get("sha")
-    except Exception as e:
+        return space_commit(server)
+    except (OSError, ValueError, http.client.HTTPException) as e:
         print(f"   could not get the Space commit: {type(e).__name__}: {e}", flush=True)
         return None
 
@@ -72,7 +74,8 @@ def server_commit(server: str) -> str | None:
 def run_test_model(descr: Any, server: str) -> dict[str, Any]:
     t0 = time.time()
     summary = GradioModelAdapter(descr, server=server).test()
-    if summary is None:
+    # bioimageio.core <= 0.12.1 returns None if the server fails
+    if not isinstance(summary, ValidationSummary):
         return {"status": "error", "error": "server returned no validation summary"}
 
     dumped = summary.model_dump(mode="json")
@@ -132,7 +135,8 @@ def run_predict(descr: Any, server: str) -> dict[str, Any]:
 def guarded(fn: Any, *args: Any) -> dict[str, Any]:
     try:
         return fn(*args)
-    except Exception as e:
+    # record any error in the result
+    except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         return {"status": "error", "error": f"{type(e).__name__}: {e}"}
 
@@ -151,12 +155,14 @@ def selected_versions(selection: list[str]) -> list[tuple[str, str]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--server", required=True, help="gradio server URL or HF Space")
-    parser.add_argument(
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
+    _ = parser.add_argument(
+        "--server", required=True, help="gradio server URL or HF Space"
+    )
+    _ = parser.add_argument(
         "--backend", required=True, help="result file name, e.g. gradio-space"
     )
-    parser.add_argument(
+    _ = parser.add_argument(
         "select",
         nargs="*",
         help=f"'{ID_PREFIX}<user>/<repo>' or '.../<version>'; default: all indexed versions",
@@ -178,7 +184,8 @@ def main() -> None:
         }
         try:
             descr = load_model_description(yaml, perform_io_checks=False)
-        except Exception as e:
+        # record any error in the result
+        except Exception as e:  # noqa: BLE001
             result["error"] = f"failed to load description: {type(e).__name__}: {e}"
         else:
             result["test_model"] = guarded(run_test_model, descr, args.server)
@@ -186,7 +193,7 @@ def main() -> None:
 
         out = folder / "tests" / f"{args.backend}.json"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(json.dumps(result, indent=2) + "\n")
+        _ = out.write_text(json.dumps(result, indent=2) + "\n")
         print(
             "   test_model:",
             result.get("test_model", {}).get("status"),
