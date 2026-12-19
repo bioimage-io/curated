@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-12T15:06:44Z",
+  "tested_at": "2026-12-19T17:18:54Z",
   "description_sha256": "cff9cd84da9aee7dbc5e817c7d55b41db0db4ab7cd5427f53cb99c3a3f3abc5c",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
@@ -12,14 +12,14 @@
   },
   "test_model": {
     "status": "passed",
-    "seconds": 67.7,
+    "seconds": 62.1,
     "server_env": {
-      "bioimageio.core": "0.12.1",
-      "bioimageio.spec": "0.5.17.0"
+      "bioimageio.spec": "0.5.17.0",
+      "bioimageio.core": "0.12.1"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f95091e27f0> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f79a67bfe20> mode='r'>/bioimageio.yaml",
       "id": "stardist-2d-versatile-fluo",
       "version": "1.1",
       "type": "model",
@@ -389,14 +389,14 @@
       ],
       "env": [
         [
-          "bioimageio.core",
-          "0.12.1",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ],
         [
-          "bioimageio.spec",
-          "0.5.17.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ]
@@ -405,7 +405,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 29.9,
+    "seconds": 32.1,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,

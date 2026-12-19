@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-12T15:20:22Z",
+  "tested_at": "2026-12-19T17:29:39Z",
   "description_sha256": "33c28092dda43a0ebca5824180beed8898e33865cf49189d98724af3312d0d33",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
