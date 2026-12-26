@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-19T17:10:34Z",
+  "tested_at": "2026-12-26T17:43:33Z",
   "description_sha256": "e0d9a01c94e45053ea84081e65868eacc9f64072fea716ef78801cf197b34533",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
@@ -12,14 +12,14 @@
   },
   "test_model": {
     "status": "passed",
-    "seconds": 219.8,
+    "seconds": 279.4,
     "server_env": {
-      "bioimageio.spec": "0.5.17.0",
-      "bioimageio.core": "0.12.1"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f76d5419300> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f8ade710540> mode='r'>/bioimageio.yaml",
       "id": "ambitious-sloth",
       "version": 1.3,
       "type": "model",
@@ -367,14 +367,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.17.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.1",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
@@ -383,7 +383,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 22.9,
+    "seconds": 33.8,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,

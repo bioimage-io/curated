@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-19T17:27:23Z",
+  "tested_at": "2026-12-26T18:06:59Z",
   "description_sha256": "e1e7db2ece4ec2426cddee5df79eb560495d96eec940f7920408b05c7c5b98d5",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
@@ -12,14 +12,14 @@
   },
   "test_model": {
     "status": "passed",
-    "seconds": 121.4,
+    "seconds": 176.4,
     "server_env": {
-      "bioimageio.spec": "0.5.17.0",
-      "bioimageio.core": "0.12.1"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f79a673dd50> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f8adfd4e070> mode='r'>/bioimageio.yaml",
       "id": "xenopus-stardist3d-nuclei",
       "version": "1.0",
       "type": "model",
@@ -390,14 +390,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.17.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.1",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
@@ -406,7 +406,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 14.1,
+    "seconds": 17.7,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,

@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-19T17:23:02Z",
+  "tested_at": "2026-12-26T17:59:32Z",
   "description_sha256": "4e7f6849ff0021b754ca3d285c7641cb10d9d2045330053e10a009305a092725",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
@@ -12,14 +12,14 @@
   },
   "test_model": {
     "status": "passed",
-    "seconds": 103.5,
+    "seconds": 192.1,
     "server_env": {
-      "bioimageio.spec": "0.5.17.0",
-      "bioimageio.core": "0.12.1"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f76d7c00a40> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f8b3354cb80> mode='r'>/bioimageio.yaml",
       "id": "xsoma3d-stardist3d-mice-dgc",
       "version": "1.0",
       "type": "model",
@@ -389,14 +389,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.17.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.1",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
@@ -405,7 +405,7 @@
   },
   "predict": {
     "status": "passed",
-    "seconds": 15.6,
+    "seconds": 23.1,
     "skip_input_padding": true,
     "skip_output_cropping": true,
     "rtol": 0.0001,
