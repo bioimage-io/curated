@@ -80,6 +80,7 @@ update. It does not follow `main`.
 | 2026-11-30 | `main`, `2.0`, `1.1` (pinned) | local server, dev2 → `tests/gradio-local-dev2.json` | `test_model` passed; `predict` passed (labels exact, `1.1` max \|Δ\| 3e-5) |
 | 2026-12-11 | `2.0` | `gradio-space` (Space commit `c45663a2`, core 0.12.1 / spec 0.5.17.0), client in a clean Python 3.13 venv as in CI (core 0.12.1, gradio_client 2.7.2) | `test_model` passed; `predict` passed (max \|Δ\| 0) |
 | 2026-12-26 | `1.1` | `gradio-space` CI ([run](https://github.com/bioimage-io/curated/actions/runs/51984384160)), Space commit `c45663a2` | test_model error, predict passed: server returned no validation summary (before: test_model passed, predict passed) |
+| 2027-01-01 | `2.0` | `gradio-space` CI ([run](https://github.com/bioimage-io/curated/actions/runs/53191404523)), Space commit `c45663a2` | test_model error, predict error: server returned no validation summary (before: test_model passed, predict passed) |
 
 With the default `predict_*` call (input padded by the 96 px halo), outputs differ from the
 test outputs (21% of label pixels, 97% of `1.1` raw outputs). This happens locally too,

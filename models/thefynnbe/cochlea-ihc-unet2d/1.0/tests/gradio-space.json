@@ -1,5 +1,5 @@
 {
-  "tested_at": "2026-12-25T18:49:55Z",
+  "tested_at": "2027-01-01T19:59:55Z",
   "description_sha256": "5f447936d177290a086e0040c24ba0611eb1474a1bb33f5e2df44cefc94da7a9",
   "backend": "gradio-space",
   "server": "bioimage-io/bioimage-io-gradio-server",
@@ -8,18 +8,18 @@
     "bioimageio.core": "0.12.1",
     "bioimageio.spec": "0.5.17.0",
     "gradio_client": "2.7.2",
-    "numpy": "2.5.5"
+    "numpy": "2.6.0"
   },
   "test_model": {
     "status": "passed",
-    "seconds": 22.9,
+    "seconds": 21.9,
     "server_env": {
-      "bioimageio.spec": "0.5.17.0",
-      "bioimageio.core": "0.12.1"
+      "bioimageio.core": "0.12.1",
+      "bioimageio.spec": "0.5.17.0"
     },
     "summary": {
       "name": "bioimageio format validation",
-      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f8b3a922840> mode='r'>/bioimageio.yaml",
+      "source_name": "<zipp.FastLookup file=<_io.BytesIO object at 0x7f8b437ff6a0> mode='r'>/bioimageio.yaml",
       "id": "cochlea-ihc-unet2d",
       "version": "1.0",
       "type": "model",
@@ -560,14 +560,14 @@
       ],
       "env": [
         [
-          "bioimageio.spec",
-          "0.5.17.0",
+          "bioimageio.core",
+          "0.12.1",
           "",
           ""
         ],
         [
-          "bioimageio.core",
-          "0.12.1",
+          "bioimageio.spec",
+          "0.5.17.0",
           "",
           ""
         ]
